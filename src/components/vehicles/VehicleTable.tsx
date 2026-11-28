@@ -26,6 +26,17 @@ interface Props {
   columnFilters?: ReturnType<typeof useColumnFilters<any>>;
 }
 
+// Registration Date as DD-MM-YYYY (same style as RTA Documents). Free text
+// that isn't a parseable date is shown as-is.
+const formatRegDate = (date: string) => {
+  if (!date) return "";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return date;
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${day}-${month}-${d.getFullYear()}`;
+};
+
 const VehicleTable = ({
   vehicles,
   editingId = null,
@@ -44,7 +55,9 @@ const VehicleTable = ({
     "projectCode",
     "site",
     "engineer",
-    "fuelType",
+    "registeringRTO",
+    "registrationDate",
+    "chassisNo",
   ].filter(isColumnVisible).length;
 
   const filterableHeader = (
@@ -86,7 +99,9 @@ const VehicleTable = ({
             {isColumnVisible("projectCode") && filterableHeader("projectCode", "Project Code")}
             {isColumnVisible("site") && filterableHeader("site", "Site")}
             {isColumnVisible("engineer") && filterableHeader("engineer", "Engineer")}
-            {isColumnVisible("fuelType") && filterableHeader("fuelType", "Fuel")}
+            {isColumnVisible("registeringRTO") && filterableHeader("registeringRTO", "Registering RTO")}
+            {isColumnVisible("registrationDate") && filterableHeader("registrationDate", "Registration Date")}
+            {isColumnVisible("chassisNo") && filterableHeader("chassisNo", "Chassis No")}
             {showActions && <th className="no-print">Action</th>}
           </tr>
         </thead>
@@ -119,7 +134,9 @@ const VehicleTable = ({
               {isColumnVisible("projectCode") && <td>{item.projectCode}</td>}
               {isColumnVisible("site") && <td>{item.site}</td>}
               {isColumnVisible("engineer") && <td>{item.engineer}</td>}
-              {isColumnVisible("fuelType") && <td>{item.fuelType}</td>}
+              {isColumnVisible("registeringRTO") && <td>{item.registeringRTO}</td>}
+              {isColumnVisible("registrationDate") && <td>{formatRegDate(item.registrationDate)}</td>}
+              {isColumnVisible("chassisNo") && <td>{item.chassisNo}</td>}
 
               {showActions && (
                 <td className="no-print">
