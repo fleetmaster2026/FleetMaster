@@ -60,7 +60,9 @@ const vehicleToolbarColumns: ToolbarColumn[] = [
   { key: "projectCode", label: "Project Code" },
   { key: "site", label: "Site" },
   { key: "engineer", label: "Engineer" },
-  { key: "fuelType", label: "Fuel" },
+  { key: "registeringRTO", label: "Registering RTO" },
+  { key: "registrationDate", label: "Registration Date" },
+  { key: "chassisNo", label: "Chassis No" },
 ];
 
 const VehicleMaster = () => {
@@ -107,7 +109,7 @@ const VehicleMaster = () => {
     if (!text) return true;
 
     // Search across every record field (Vehicle No, Name, Type, RTO,
-    // Project Code, Site, Engineer, Fuel...) - not just a couple of them.
+    // Project Code, Site, Engineer...) - not just a couple of them.
     return [
       vehicle.owner,
       vehicle.vehicleNo,
@@ -117,7 +119,7 @@ const VehicleMaster = () => {
       vehicle.manufacturer,
       vehicle.chassisNo,
       vehicle.engineNo,
-      vehicle.fuelType,
+      vehicle.registrationDate,
       vehicle.projectCode,
       vehicle.site,
       vehicle.engineer,
