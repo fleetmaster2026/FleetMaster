@@ -14,7 +14,7 @@ const API_BASE = "https://fleetmaster-server.onrender.com/api/auth";
 // server's JWT expiresIn in server/routes/authRoutes.js, so both sides
 // agree on the same cutoff. Change both together if this ever needs to
 // be adjusted.
-const SESSION_DURATION_MS = 60 * 60 * 1000; // 1 hour
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 const LOGIN_TIME_KEY = "fm_login_time";
 
@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
   };
 
-  // Schedules the hard 1-hour-from-login cutoff. Called both right after
+  // Schedules the hard 8-hour-from-login cutoff. Called both right after
   // a fresh login, and when restoring a session on page refresh - in the
   // refresh case `remainingMs` is whatever's left of the original hour,
   // not a fresh 60 minutes, so refreshing the page can't be used to
@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Restore session on refresh / app open. Unlike before, this now
   // actually re-validates the stored token against the server (GET
   // /api/auth/me) instead of just trusting whatever's sitting in
-  // localStorage - a token whose 1-hour server-side expiry has already
+  // localStorage - a token whose 8-hour server-side expiry has already
   // passed gets rejected here and the person is treated as logged out,
   // rather than the UI showing them as "still logged in" until they
   // happen to trigger some other API call.

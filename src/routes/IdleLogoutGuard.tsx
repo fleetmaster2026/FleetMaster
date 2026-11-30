@@ -4,8 +4,8 @@ import { useAuth } from "../context/AuthContext";
 
 // How long a user can sit idle (no mouse/keyboard/scroll/touch activity)
 // before being logged out automatically. Change this one number to adjust
-// it - currently 60 minutes.
-const IDLE_TIMEOUT_MS = 60 * 60 * 1000;
+// it - currently 2 hours.
+const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
 // Show a short on-screen warning this long before actually logging out,
 // so an idle-but-still-there user gets a chance to notice.
