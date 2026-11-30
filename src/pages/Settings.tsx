@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useTheme } from "../context/ThemeContext";
+import { useAuth } from "../context/AuthContext";
 import { verifyDeveloperIdentity } from "../config/appIdentity";
+import {
+  IDLE_OPTIONS,
+  getIdleMinutes,
+  setIdleMinutes,
+} from "../utils/idleSettings";
 const Settings = () => {
   const [settings, setSettings] = useState({
     company_name: "",
@@ -16,9 +22,15 @@ const Settings = () => {
     rows_per_page: 10,
   });
 
-  // NEW STATE
-  const [backups, setBackups] = useState<any[]>([]);
   const { setTheme } = useTheme();
+  const { isAdmin } = useAuth();
+
+  // Auto-logout time (remembered in this browser)
+  const [idleMinutes, setIdleMinutesState] = useState<number>(getIdleMinutes());
+
+  // Change password form
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [pwBusy, setPwBusy] = useState(false);
 
   const fetchSettings = async () => {
     try {
@@ -43,23 +55,9 @@ const Settings = () => {
       console.error(err);
     }
   };
-  const fetchBackups = async () => {
-  try {
-    const res = await axios.get(
-      "https://fleetmaster-server.onrender.com/api/database/backups"
-    );
-
-    setBackups(res.data);
-
-  } catch (err) {
-    console.error(err);
-  }
-};
-
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
   fetchSettings();
-  fetchBackups();
 }, []);
 
 useEffect(() => {
@@ -136,85 +134,48 @@ useEffect(() => {
       alert("Logo upload failed.");
     }
   };
-  const backupDatabase = async () => {
-  try {
 
-    const res = await axios.get(
-      "https://fleetmaster-server.onrender.com/api/database/backup"
-    );
+  const handleIdleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const minutes = Number(e.target.value);
+    setIdleMinutesState(minutes);
+    setIdleMinutes(minutes);
+  };
 
-    alert(res.data.message);
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-    fetchBackups();
+    if (pw.next.length < 8) {
+      alert("New password must be at least 8 characters.");
+      return;
+    }
+    if (pw.next !== pw.confirm) {
+      alert("New password and confirmation do not match.");
+      return;
+    }
+    if (pw.next === pw.current) {
+      alert("New password must be different from the current one.");
+      return;
+    }
 
-  } catch (err) {
-    console.error(err);
-    alert("Database backup failed.");
-  }
-};
-const downloadBackup = (fileName: string) => {
+    setPwBusy(true);
+    try {
+      await axios.post(
+        "https://fleetmaster-server.onrender.com/api/auth/change-password",
+        { currentPassword: pw.current, newPassword: pw.next }
+      );
+      setPw({ current: "", next: "", confirm: "" });
+      alert("Password changed successfully.");
+    } catch (err) {
+      console.error(err);
+      const message = axios.isAxiosError(err)
+        ? (err.response?.data as { error?: string } | undefined)?.error
+        : undefined;
+      alert(message || "Unable to change password.");
+    } finally {
+      setPwBusy(false);
+    }
+  };
 
-  window.open(
-    `https://fleetmaster-server.onrender.com/api/database/download/${encodeURIComponent(fileName)}`,
-    "_blank"
-  );
-
-};
-const deleteBackup = async (fileName: string) => {
-
-  const confirmDelete = window.confirm(
-    `Delete backup "${fileName}"?`
-  );
-
-  if (!confirmDelete) return;
-
-  try {
-
-    const res = await axios.delete(
-      `https://fleetmaster-server.onrender.com/api/database/delete/${encodeURIComponent(fileName)}`
-    );
-
-    alert(res.data.message);
-
-    fetchBackups();
-
-  } catch (err) {
-
-    console.error(err);
-
-    alert("Unable to delete backup.");
-
-  }
-
-};
-const restoreBackup = async (fileName: string) => {
-
-  const confirmRestore = window.confirm(
-    `Restore "${fileName}"?\n\nCurrent database will be replaced.`
-  );
-
-  if (!confirmRestore) return;
-
-  try {
-
-    const res = await axios.post(
-      `https://fleetmaster-server.onrender.com/api/database/restore/${encodeURIComponent(fileName)}`
-    );
-
-    alert(res.data.message);
-
-    fetchSettings();
-    fetchBackups();
-
-  } catch (err) {
-
-    console.error(err);
-
-    alert("Restore failed.");
-
-  }
-
-};
   return (
     <div className="container-fluid">
       <h2 className="mb-4">Settings</h2>
@@ -337,17 +298,19 @@ const restoreBackup = async (fileName: string) => {
           </div>
         </div>
 
-        {/* System Preferences */}
-        <div className="col-md-6">
-  <div className="card shadow-sm h-100">
+        {/* Right column: Appearance, Session & Security, About */}
+<div className="col-md-6 d-flex flex-column gap-4">
+
+  {/* Appearance */}
+  <div className="card shadow-sm">
 
     <div className="card-header fw-bold">
-      System Preferences
+      Appearance
     </div>
 
     <div className="card-body">
 
-      <div className="mb-3">
+      <div className="mb-1">
         <label className="form-label">
           Theme
         </label>
@@ -363,172 +326,99 @@ const restoreBackup = async (fileName: string) => {
         </select>
       </div>
 
-      <div className="mb-3">
-        <label className="form-label">
-          Currency
-        </label>
-
-        <select
-          name="currency"
-          className="form-select"
-          value={settings.currency}
-          onChange={handleChange}
-        >
-          <option value="₹">₹ INR</option>
-          <option value="$">$ USD</option>
-        </select>
-      </div>
-
-      <div className="mb-3">
-        <label className="form-label">
-          Date Format
-        </label>
-
-        <select
-          name="date_format"
-          className="form-select"
-          value={settings.date_format}
-          onChange={handleChange}
-        >
-          <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-          <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-        </select>
-      </div>
-
-      <div className="mb-3">
-        <label className="form-label">
-          Rows Per Page
-        </label>
-
-        <select
-          name="rows_per_page"
-          className="form-select"
-          value={settings.rows_per_page}
-          onChange={handleChange}
-        >
-          <option value={10}>10</option>
-          <option value={25}>25</option>
-          <option value={50}>50</option>
-          <option value={100}>100</option>
-        </select>
-      </div>
-
     </div>
   </div>
-</div>
 
-{/* Database */}
+{/* Session & Security */}
 
-{/* Database Backup Manager */}
-
-<div className="col-12">
   <div className="card shadow-sm">
 
-    <div className="card-header d-flex justify-content-between align-items-center">
-      <strong>Database Backup Manager</strong>
-
-      <button
-        className="btn btn-success btn-sm"
-        onClick={backupDatabase}
-      >
-        Backup Database
-      </button>
+    <div className="card-header fw-bold">
+      Session &amp; Security
     </div>
 
     <div className="card-body">
 
-      <div className="table-responsive">
+      {isAdmin && (
+      <div className="mb-4">
+        <label className="form-label">
+          Auto logout when inactive
+        </label>
 
-        <table className="table table-bordered table-hover align-middle">
+        <select
+          className="form-select"
+          value={idleMinutes}
+          onChange={handleIdleChange}
+        >
+          {IDLE_OPTIONS.map((o) => (
+            <option key={o.minutes} value={o.minutes}>
+              {o.label}
+            </option>
+          ))}
+        </select>
 
-          <thead className="table-light">
-            <tr>
-              <th style={{ width: "60px" }}>#</th>
-              <th>Backup File</th>
-              <th>Created</th>
-              <th>Size</th>
-              <th style={{ width: "260px" }}>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            {backups.length === 0 ? (
-
-              <tr>
-                <td
-                  colSpan={5}
-                  className="text-center text-muted"
-                >
-                  No backups found.
-                </td>
-              </tr>
-
-            ) : (
-
-              backups.map((backup, index) => (
-
-                <tr key={backup.name}>
-
-                  <td>{index + 1}</td>
-
-                  <td>
-                    <strong>{backup.name}</strong>
-                  </td>
-
-                  <td>
-                    {new Date(
-                      backup.created
-                    ).toLocaleString()}
-                  </td>
-
-                  <td>{backup.size}</td>
-
-                  <td>
-
-                    <button
-  className="btn btn-primary btn-sm me-2"
-  onClick={() => downloadBackup(backup.name)}
->
-  Download
-</button>
-
-                    <button
-  className="btn btn-warning btn-sm me-2"
-  onClick={() => restoreBackup(backup.name)}
->
-  Restore
-</button>
-
-                    <button
-  className="btn btn-danger btn-sm"
-  onClick={() => deleteBackup(backup.name)}
->
-  Delete
-</button>
-
-                  </td>
-
-                </tr>
-
-              ))
-
-            )}
-
-          </tbody>
-
-        </table>
-
+        <div className="form-text">
+          Applies on this computer straight away (no need to press Save).
+          Everyone is always signed out 8 hours after logging in.
+        </div>
       </div>
+      )}
+
+      <form onSubmit={changePassword}>
+        <label className="form-label fw-bold">
+          Change my password
+        </label>
+
+        <div className="mb-2">
+          <input
+            type="password"
+            className="form-control"
+            placeholder="Current password"
+            autoComplete="current-password"
+            value={pw.current}
+            onChange={(e) => setPw({ ...pw, current: e.target.value })}
+            required
+          />
+        </div>
+
+        <div className="mb-2">
+          <input
+            type="password"
+            className="form-control"
+            placeholder="New password (min 8 characters)"
+            autoComplete="new-password"
+            value={pw.next}
+            onChange={(e) => setPw({ ...pw, next: e.target.value })}
+            required
+          />
+        </div>
+
+        <div className="mb-3">
+          <input
+            type="password"
+            className="form-control"
+            placeholder="Confirm new password"
+            autoComplete="new-password"
+            value={pw.confirm}
+            onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="btn btn-outline-primary btn-sm"
+          disabled={pwBusy}
+        >
+          {pwBusy ? "Changing..." : "Change Password"}
+        </button>
+      </form>
 
     </div>
-
   </div>
-</div>
 
 {/* About */}
 
-<div className="col-md-6">
   <div className="card shadow-sm">
 
     <div className="card-header fw-bold">

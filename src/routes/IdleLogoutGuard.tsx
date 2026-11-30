@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getIdleMinutes } from "../utils/idleSettings";
 
 // How long a user can sit idle (no mouse/keyboard/scroll/touch activity)
-// before being logged out automatically. Change this one number to adjust
-// it - currently 2 hours.
-const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
-
+// before being logged out automatically. The person chooses this on the
+// Settings page (default 2 hours) - see utils/idleSettings.ts.
 // Show a short on-screen warning this long before actually logging out,
 // so an idle-but-still-there user gets a chance to notice.
 const WARNING_BEFORE_MS = 60 * 1000;
@@ -50,11 +49,18 @@ const IdleLogoutGuard = () => {
       clearTimers();
       setShowWarning(false);
 
+      const idleMinutes = getIdleMinutes();
+      // 0 = idle auto-logout switched off (the 8-hour session limit
+      // in AuthContext still applies).
+      if (idleMinutes === 0) return;
+
+      const idleMs = idleMinutes * 60 * 1000;
+
       warningTimer.current = setTimeout(() => {
         setShowWarning(true);
-      }, IDLE_TIMEOUT_MS - WARNING_BEFORE_MS);
+      }, Math.max(idleMs - WARNING_BEFORE_MS, 0));
 
-      idleTimer.current = setTimeout(doLogout, IDLE_TIMEOUT_MS);
+      idleTimer.current = setTimeout(doLogout, idleMs);
     };
 
     resetTimers();
