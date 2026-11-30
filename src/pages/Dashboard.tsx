@@ -6,7 +6,6 @@ import {
   FaFileAlt,
   FaMoneyBillWave,
   FaExclamationTriangle,
-  FaMapMarkerAlt,
   FaCheckCircle,
 } from "react-icons/fa";
 import { getVehicles } from "../services/vehicleApi";
@@ -15,6 +14,17 @@ import { getRtaDocuments } from "../services/rtaDocumentApi";
 import type { RtaDocument } from "../types/RtaDocument";
 import { getBreakdowns } from "../services/breakdownApi";
 import { getFines } from "../services/fineApi";
+
+// "Expired 12 days ago" / "Expires today" / "18 Days Left" - so expired and
+// expiring documents are never confused with each other.
+const describeStatus = (diffDays: number) => {
+  if (diffDays < 0) {
+    const overdue = Math.abs(diffDays);
+    return `Expired ${overdue} ${overdue === 1 ? "day" : "days"} ago`;
+  }
+  if (diffDays === 0) return "Expires today";
+  return `${diffDays} ${diffDays === 1 ? "Day" : "Days"} Left`;
+};
 
 const Dashboard = () => {
 
@@ -91,12 +101,24 @@ const Dashboard = () => {
 
     let expiredDocuments = 0;
 
+    // Vehicle name + project code live on the vehicle record, not on the
+    // RTA document, so look them up by vehicle number.
+    const normaliseNo = (no: string) => (no || "").trim().toUpperCase();
+    const vehicleLookup = new Map<string, Vehicle>();
+    vehicles.forEach((v) => vehicleLookup.set(normaliseNo(v.vehicleNo), v));
+
     const grouped = new Map<
       string,
       {
         vehicleNo: string;
-        site: string;
-        items: { document: string; status: string; isExpired: boolean }[];
+        vehicleName: string;
+        projectCode: string;
+        items: {
+          document: string;
+          status: string;
+          isExpired: boolean;
+          daysLeft: number;
+        }[];
       }
     >();
 
@@ -135,9 +157,12 @@ const Dashboard = () => {
           const key = doc.vehicleNo;
 
           if (!grouped.has(key)) {
+            const vehicle = vehicleLookup.get(normaliseNo(doc.vehicleNo));
+
             grouped.set(key, {
               vehicleNo: doc.vehicleNo,
-              site: doc.site,
+              vehicleName: vehicle?.vehicleName || "",
+              projectCode: vehicle?.projectCode || "",
               items: [],
             });
           }
@@ -146,8 +171,9 @@ const Dashboard = () => {
 
           grouped.get(key)!.items.push({
             document: d.name,
-            status: isExpired ? "Expired" : `${diffDays} Days Left`,
+            status: describeStatus(diffDays),
             isExpired,
+            daysLeft: diffDays,
           });
 
           if (isExpired) {
@@ -160,12 +186,18 @@ const Dashboard = () => {
 
     });
 
+    // Most urgent first: documents already expired (longest overdue at the
+    // top), then the ones expiring soonest. Inside a row, the same order.
+    const mostUrgent = (items: { daysLeft: number }[]) =>
+      Math.min(...items.map((i) => i.daysLeft));
+
+    grouped.forEach((g) => g.items.sort((x, y) => x.daysLeft - y.daysLeft));
+
     const attentionList = Array.from(grouped.values()).sort((a, b) => {
 
-      const aHasExpired = a.items.some((i) => i.isExpired);
-      const bHasExpired = b.items.some((i) => i.isExpired);
+      const diff = mostUrgent(a.items) - mostUrgent(b.items);
 
-      if (aHasExpired !== bHasExpired) return aHasExpired ? -1 : 1;
+      if (diff !== 0) return diff;
 
       return a.vehicleNo.localeCompare(b.vehicleNo);
 
@@ -179,7 +211,7 @@ const Dashboard = () => {
 
     };
 
-  },[rtaDocuments]);
+  },[rtaDocuments, vehicles]);
 
   useEffect(()=>{
 
@@ -387,7 +419,10 @@ return (
                 <FaExclamationTriangle /> Attention Required
             </h5>
             <div className="attention-subtitle">
-                Documents expired or expiring within 30 days
+                Expired or expiring within 30 days · {attentionList.length}{" "}
+                {attentionList.length === 1 ? "vehicle" : "vehicles"} ·{" "}
+                {expiredDocuments}{" "}
+                {expiredDocuments === 1 ? "document" : "documents"} already expired
             </div>
         </div>
 
@@ -433,8 +468,15 @@ return (
                             <FaTruck /> <strong>{item.vehicleNo}</strong>
                         </div>
 
-                        <div className="site-col">
-                            <FaMapMarkerAlt /> {item.site}
+                        <div className="detail-col">
+                            <span className="detail-name">
+                                {item.vehicleName || "-"}
+                            </span>
+                            {item.projectCode && (
+                                <span className="detail-project">
+                                    Project {item.projectCode}
+                                </span>
+                            )}
                         </div>
 
                         <div className="attention-docs-col">
@@ -448,9 +490,7 @@ return (
                                     }
                                 >
                                     <span className="doc-chip-dot" />
-                                    {doc.isExpired
-                                        ? doc.document
-                                        : `${doc.document} · ${doc.status}`}
+                                    {doc.document} · {doc.status}
                                 </span>
                             ))}
                         </div>

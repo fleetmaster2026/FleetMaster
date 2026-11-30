@@ -507,7 +507,8 @@ h1.mb-4{
 }
 
 .vehicle-col{
-    width:260px;
+    width:230px;
+    flex-shrink:0;
     font-weight:700;
     font-size:15px;
     color:var(--ink-900) !important;
@@ -531,6 +532,30 @@ h1.mb-4{
     margin-right:2px;
 }
 
+/* Vehicle name + project code in the middle of each attention row */
+.detail-col{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+}
+
+.detail-name{
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink-900);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.detail-project{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-500);
+}
+
 .document-col{
     width:180px;
 }
@@ -544,7 +569,8 @@ h1.mb-4{
     flex-wrap:wrap;
     gap:6px;
     justify-content:flex-end;
-    flex:1;
+    flex:0 1 auto;
+    max-width:55%;
 }
 
 .doc-chip{
@@ -617,6 +643,7 @@ h1.mb-4{
     .vehicle-col,
     .site-col,
     .document-col{ width:auto; }
+    .attention-docs-col{ max-width:60%; }
 }
 
 @media (max-width:768px){
@@ -630,6 +657,10 @@ h1.mb-4{
         flex-direction:column;
         align-items:flex-start !important;
         gap:8px;
+    }
+    .attention-docs-col{
+        max-width:100%;
+        justify-content:flex-start;
     }
 }
 
