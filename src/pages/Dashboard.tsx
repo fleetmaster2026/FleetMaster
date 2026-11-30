@@ -288,7 +288,7 @@ const Dashboard = () => {
   const currencyFormatter = new Intl.NumberFormat("en-IN");
 
 return (
-    <div>
+    <div className="dashboard-page">
       <h1 className="mb-4">Dashboard</h1>
 
 <div className="row g-4 row-cols-2 row-cols-md-3 row-cols-xl-5">
@@ -410,7 +410,7 @@ return (
 
 </div>
 
-<div className="card mt-4">
+<div className="card mt-4 attention-card">
 
     <div className="card-header attention-header d-flex justify-content-between align-items-center">
 
@@ -432,7 +432,7 @@ return (
 
     </div>
 
-    <div className="card-body p-0">
+    <div className="card-body p-0 attention-body">
 
         {attentionList.length === 0 ? (
 
