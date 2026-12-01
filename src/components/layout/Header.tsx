@@ -1,8 +1,26 @@
+import { useLocation } from "react-router-dom";
 import { FaRegCalendarAlt, FaSignOutAlt } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 
+// Same names as the sidebar, so the top bar always says where you are.
+const PAGE_TITLES: Record<string, string> = {
+  "/": "Dashboard",
+  "/site-engineers": "Site & Engineer",
+  "/vehicles": "Vehicle Master",
+  "/utilisation": "Monthly Utilisation",
+  "/documents": "RTA Documents",
+  "/breakdowns": "Breakdown Register",
+  "/fines": "Fine Register",
+  "/chat": "Chat",
+  "/settings": "Settings",
+};
+
 const Header = () => {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
+  const pageTitle =
+    PAGE_TITLES[pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname] ||
+    "FleetMaster Pro";
 
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "short",
@@ -21,8 +39,8 @@ const Header = () => {
   return (
     <header className="header">
       <div>
-        <div className="header-eyebrow">Fleet Operations</div>
-        <h2>FleetMaster Pro</h2>
+        <div className="header-eyebrow">FleetMaster Pro</div>
+        <h2>{pageTitle}</h2>
       </div>
 
       <div className="header-right">
