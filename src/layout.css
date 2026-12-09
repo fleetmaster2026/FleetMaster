@@ -41,6 +41,47 @@ body,
     overflow:hidden;
 }
 
+.page-shell{
+    position:relative;
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+.loading-overlay{
+    position:absolute;
+    inset:0;
+    z-index:50;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    background:rgba(245,240,230,.72);
+    backdrop-filter:blur(1px);
+}
+
+.loading-spinner{
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:4px solid rgba(44,122,117,.2);
+    border-top-color:#2c7a75;
+    animation:fm-spin .8s linear infinite;
+}
+
+.loading-text{
+    font-size:14px;
+    font-weight:600;
+    color:#5c5547;
+}
+
+.loading-fullscreen{ position:fixed; background:#f5f0e6; }
+
+@keyframes fm-spin{ to{ transform:rotate(360deg); } }
+
 .page-content{
     flex:1;
     overflow:auto;

@@ -46,4 +46,15 @@ function requireAdminForWrites(req, res, next) {
   });
 }
 
-module.exports = { authenticate, requireAdminForWrites, JWT_SECRET };
+/**
+ * Allows the request only if the logged-in user is an admin (any method).
+ * Used for user management, which read-only users must never reach.
+ */
+function requireAdmin(req, res, next) {
+  if (req.user && req.user.role === "admin") {
+    return next();
+  }
+  return res.status(403).json({ error: "Only an admin can manage users." });
+}
+
+module.exports = { authenticate, requireAdminForWrites, requireAdmin, JWT_SECRET };

@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const db = require("../database/db");
-const { JWT_SECRET, authenticate } = require("../middleware/auth");
+const { JWT_SECRET, authenticate, requireAdmin } = require("../middleware/auth");
 
 // =========================
 // LOGIN
@@ -100,6 +100,88 @@ router.post("/change-password", authenticate, (req, res) => {
     }
   );
 
+});
+
+// =========================
+// USER MANAGEMENT (admin only)
+// =========================
+router.get("/users", authenticate, requireAdmin, (req, res) => {
+  db.all(
+    `SELECT id, username, role, createdAt FROM users ORDER BY id`,
+    [],
+    (err, rows) => {
+      if (err) {
+        return res.status(500).json({ error: "Could not load users." });
+      }
+      res.json(rows);
+    }
+  );
+});
+
+router.post("/users", authenticate, requireAdmin, (req, res) => {
+  const username = String(req.body.username || "").trim();
+  const password = String(req.body.password || "");
+  const role = req.body.role === "admin" ? "admin" : "user";
+
+  if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) {
+    return res.status(400).json({
+      error: "Username must be 3-30 characters: letters, numbers, dot, dash or underscore."
+    });
+  }
+
+  if (password.length < 8) {
+    return res.status(400).json({ error: "Password must be at least 8 characters." });
+  }
+
+  db.get(
+    `SELECT id FROM users WHERE LOWER(username) = LOWER(?)`,
+    [username],
+    (err, existing) => {
+      if (err) {
+        return res.status(500).json({ error: "Server error." });
+      }
+      if (existing) {
+        return res.status(409).json({ error: "That username already exists." });
+      }
+
+      const hash = bcrypt.hashSync(password, 10);
+
+      db.run(
+        `INSERT INTO users (username, passwordHash, role) VALUES (?, ?, ?)`,
+        [username, hash, role],
+        function (insertErr) {
+          if (insertErr) {
+            return res.status(500).json({ error: "Could not create user." });
+          }
+          res.status(201).json({ success: true, username, role });
+        }
+      );
+    }
+  );
+});
+
+router.delete("/users/:id", authenticate, requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+
+  if (id === Number(req.user.id)) {
+    return res.status(400).json({ error: "You can't delete your own account." });
+  }
+
+  db.get(`SELECT id, role FROM users WHERE id = ?`, [id], (err, target) => {
+    if (err) {
+      return res.status(500).json({ error: "Server error." });
+    }
+    if (!target) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    db.run(`DELETE FROM users WHERE id = ?`, [id], function (delErr) {
+      if (delErr) {
+        return res.status(500).json({ error: "Could not delete user." });
+      }
+      res.json({ success: true });
+    });
+  });
 });
 
 module.exports = router;

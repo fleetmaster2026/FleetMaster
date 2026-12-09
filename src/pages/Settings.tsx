@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import UserManagement from "../components/settings/UserManagement";
 import { verifyDeveloperIdentity } from "../config/appIdentity";
 import {
   IDLE_OPTIONS,
@@ -416,6 +417,9 @@ useEffect(() => {
 
     </div>
   </div>
+
+{/* Manage Users (admin only) */}
+  {isAdmin && <UserManagement />}
 
 {/* About */}
 

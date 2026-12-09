@@ -22,6 +22,28 @@ function handleUnauthorized() {
   }
 }
 
+// ---- Global "something is loading" tracker -------------------------------
+// Counts GET requests in flight so a loader can be shown on any page while
+// its data is coming in. Chat polling is ignored so it never flashes.
+let pending = 0;
+const listeners = new Set<(n: number) => void>();
+
+const track = (url: string, method: string) =>
+  method.toUpperCase() === "GET" && !/\/api\/chat/.test(url);
+
+function bump(delta: number) {
+  pending = Math.max(0, pending + delta);
+  listeners.forEach((fn) => fn(pending));
+}
+
+export function subscribeLoading(fn: (n: number) => void) {
+  listeners.add(fn);
+  fn(pending);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
 let installed = false;
 
 export function installAuthFetch() {
@@ -38,13 +60,22 @@ export function installAuthFetch() {
       headers.set("Authorization", `Bearer ${token}`);
     }
 
-    const response = await originalFetch(input, { ...init, headers });
+    const url =
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const counted = track(url, init.method || "GET");
 
-    if (response.status === 401) {
-      handleUnauthorized();
+    if (counted) bump(1);
+    try {
+      const response = await originalFetch(input, { ...init, headers });
+
+      if (response.status === 401) {
+        handleUnauthorized();
+      }
+
+      return response;
+    } finally {
+      if (counted) bump(-1);
     }
-
-    return response;
   };
 
   // Several service files (rtaDocumentApi.ts, breakdownApi.ts, fineApi.ts,
@@ -58,12 +89,20 @@ export function installAuthFetch() {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
+    if (track(String(config.url || ""), config.method || "get")) {
+      (config as { __tracked?: boolean }).__tracked = true;
+      bump(1);
+    }
     return config;
   });
 
   axios.interceptors.response.use(
-    (response) => response,
+    (response) => {
+      if ((response.config as { __tracked?: boolean }).__tracked) bump(-1);
+      return response;
+    },
     (error) => {
+      if ((error?.config as { __tracked?: boolean } | undefined)?.__tracked) bump(-1);
       if (error?.response?.status === 401) {
         handleUnauthorized();
       }

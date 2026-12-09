@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
+import LoadingOverlay from "../components/common/LoadingOverlay";
 
 const MainLayout = () => {
 
@@ -14,11 +15,17 @@ const MainLayout = () => {
 
         <Header />
 
-        <main className="page-content">
+        <div className="page-shell">
 
-          <Outlet />
+          <main className="page-content">
 
-        </main>
+            <Outlet />
+
+          </main>
+
+          <LoadingOverlay />
+
+        </div>
 
       </div>
 
