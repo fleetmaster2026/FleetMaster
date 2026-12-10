@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>FleetMaster Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      GitHub Pages has no server-side routing, so refreshing a page such as
+      /settings looks for a file that doesn't exist and lands here.
+      Remember the address, go to the app's front door, and let index.html
+      restore the address before the app starts.
+    -->
+    <script>
+      try {
+        sessionStorage.setItem(
+          "fm_redirect",
+          location.pathname + location.search + location.hash
+        );
+      } catch (e) {}
+      location.replace("/");
+    </script>
+  </head>
+  <body style="background:#f5f0e6"></body>
+</html>

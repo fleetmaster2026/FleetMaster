@@ -8,6 +8,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <title>FleetMaster Pro</title>
+    <script>
+      // Restores the page address saved by 404.html (refresh on GitHub Pages)
+      (function () {
+        try {
+          var saved = sessionStorage.getItem("fm_redirect");
+          if (saved) {
+            sessionStorage.removeItem("fm_redirect");
+            if (saved !== "/" && saved.charAt(0) === "/") {
+              history.replaceState(null, "", saved);
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
