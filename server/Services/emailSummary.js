@@ -14,6 +14,7 @@ const STATUS_STYLES = {
   "Success": { bg: "#e6f4ea", color: "#1e7e34" },
   "Failed": { bg: "#fdecea", color: "#c0392b" },
   "Mail Not Found": { bg: "#fff3cd", color: "#8a6d3b" },
+  "Duplicate Sent": { bg: "#e8eaf6", color: "#3949ab" },
   "Already Sent Today": { bg: "#e8eaf6", color: "#3949ab" }
 };
 
@@ -55,6 +56,7 @@ function buildTotalsBlock(totals) {
     { label: "Vehicles Scanned", value: totals.totalVehicles || 0 },
     { label: "Total Alerts", value: totals.totalAlerts || 0 },
     { label: "Emails Sent", value: totals.emailsSent || 0 },
+    { label: "Duplicates Sent", value: totals.duplicates || 0 },
     { label: "Failed", value: totals.failedEmails || 0 },
     { label: "Skipped", value: totals.skipped || 0 }
   ];

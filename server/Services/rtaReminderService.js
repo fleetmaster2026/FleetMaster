@@ -74,6 +74,8 @@ class RTAReminderService {
 
             skipped: 0,
 
+            duplicates: 0,
+
             errors: [],
 
             siteDetails: []
@@ -190,6 +192,8 @@ class RTAReminderService {
             failedEmails: 0,
 
             skipped: 0,
+
+            duplicates: 0,
 
             errors: [],
 
@@ -491,6 +495,10 @@ class RTAReminderService {
 
         engineerEmail = ?
 
+        AND
+
+        status = 'SUCCESS'
+
         LIMIT 1
 
         `;
@@ -574,24 +582,12 @@ class RTAReminderService {
 
             }
 
-            const duplicate =
+            // A reminder may be sent again on purpose (the admin can click
+            // the button as often as needed). If this engineer was already
+            // emailed successfully today, send anyway but flag it as a
+            // duplicate in the email and in the admin summary.
+            const isDuplicate =
                 await this.alreadySent(reminders[0]);
-
-            if (duplicate) {
-
-                console.log(
-
-                    `${vehicle.vehicleNo} already mailed today.`
-
-                );
-
-                this.summary.skipped++;
-
-                this.addSiteRows(reminders, "Already Sent Today");
-
-                return;
-
-            }
 
             const html =
 
@@ -599,7 +595,9 @@ class RTAReminderService {
 
                     vehicle,
 
-                    reminders
+                    reminders,
+
+                    { repeat: isDuplicate }
 
                 );
 
@@ -619,7 +617,7 @@ class RTAReminderService {
 
                 subject:
 
-                `FleetMaster RTA Reminder - ${vehicle.engineer} (${subjectVehicles})`,
+                `${isDuplicate ? "[Repeat] " : ""}FleetMaster RTA Reminder - ${vehicle.engineer} (${subjectVehicles})`,
 
                 html
 
@@ -662,10 +660,17 @@ class RTAReminderService {
 
             this.summary.emailsSent++;
 
+            if (isDuplicate) {
+                this.summary.duplicates++;
+            }
+
             this.summary.totalAlerts +=
                 reminders.length;
 
-            this.addSiteRows(reminders, "Success");
+            this.addSiteRows(
+                reminders,
+                isDuplicate ? "Duplicate Sent" : "Success"
+            );
 
             console.log(
 

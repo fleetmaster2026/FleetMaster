@@ -714,10 +714,16 @@ cardRecords.forEach((item) => {
           <p style={{ marginBottom: 12 }}>
             Scanned <b>{reminderResult.totalVehicles}</b> vehicles &middot;{" "}
             <b>{reminderResult.totalAlerts}</b> alerts due &middot;{" "}
-            <b>{reminderResult.emailsSent}</b> emails sent &middot;{" "}
+            <b>{reminderResult.emailsSent}</b> emails sent
+            {reminderResult.duplicates ? (
+              <>
+                {" "}
+                (<b>{reminderResult.duplicates}</b> duplicate) 
+              </>
+            ) : null}{" "}
+            &middot;{" "}
             <b>{reminderResult.failedEmails}</b> failed &middot;{" "}
-            <b>{reminderResult.skipped}</b> skipped (already sent today or
-            no email on file)
+            <b>{reminderResult.skipped}</b> skipped (no email on file)
           </p>
 
           {reminderResult.errors.length > 0 && (
@@ -750,6 +756,8 @@ cardRecords.forEach((item) => {
                           className={
                             row.status === "Success"
                               ? "badge-green"
+                              : row.status === "Duplicate Sent"
+                              ? "badge-gray"
                               : row.status === "Mail Not Found"
                               ? "badge-orange"
                               : row.status === "Already Sent Today"

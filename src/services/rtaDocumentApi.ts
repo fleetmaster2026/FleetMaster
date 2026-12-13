@@ -17,6 +17,7 @@ export interface ReminderRunSummary {
   emailsSent: number;
   failedEmails: number;
   skipped: number;
+  duplicates?: number;
   errors: string[];
   siteDetails: ReminderRunSiteDetail[];
 }

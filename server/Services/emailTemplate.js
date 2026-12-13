@@ -103,7 +103,7 @@ ${buildRows(items)}
     .join("\n");
 }
 
-function generateReminderEmail(vehicle, reminders) {
+function generateReminderEmail(vehicle, reminders, options = {}) {
   const engineerName = vehicle.engineer || "Engineer";
   // Count unique vehicles in this batch
   const uniqueVehicles = [
@@ -168,6 +168,12 @@ color:#777;
 <div class="container">
 
 <h2>🚛 FleetMaster - RTA Document Reminder</h2>
+
+${
+  options.repeat
+    ? `<p style="background:#e8eaf6;color:#3949ab;padding:8px 12px;border-radius:6px;font-size:13px;"><b>Repeat reminder</b> - you were already sent this reminder earlier today. It has been sent again on request.</p>`
+    : ""
+}
 
 <p>Dear <b>${engineerName}</b>,</p>
 
