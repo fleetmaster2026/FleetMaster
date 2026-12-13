@@ -148,7 +148,8 @@ const RtaDocuments = () => {
       "Send expiry/expired document reminder emails to every engineer now, " +
         "plus a summary email to the admin? Engineers with no email on " +
         "file will be reported as \"Mail Not Found\" instead of skipped " +
-        "silently."
+        "silently. This runs in the background and can take a minute or " +
+        "more - you can keep using the app meanwhile."
     );
     if (!confirmed) return;
 

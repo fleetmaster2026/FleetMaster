@@ -899,6 +899,24 @@ class RTAReminderService {
 
     async runDailyProcess() {
 
+        // Never run two scans at once (cron + manual click, or a double
+        // click) - that would email people twice.
+        if (this.running) {
+            return this.summary;
+        }
+
+        this.running = true;
+
+        try {
+            return await this._runDailyProcess();
+        } finally {
+            this.running = false;
+        }
+
+    }
+
+    async _runDailyProcess() {
+
         console.log("");
 
         console.log(

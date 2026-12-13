@@ -28,10 +28,36 @@ export const getRtaDocuments = async (): Promise<RtaDocument[]> => {
 };
 
 // Manually trigger the "send reminder emails to every engineer + summary
-// to admin" run - the same process the 8 AM cron job runs.
+// to admin" run - the same process the 8 AM cron job runs. The server runs
+// it in the background (it can take a minute or more), so this starts it
+// and then checks every few seconds until it is finished.
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 export const sendRtaReminders = async (): Promise<ReminderRunSummary> => {
-  const response = await axios.post(`${API_URL}/send-reminders`);
-  return response.data.summary;
+  try {
+    await axios.post(`${API_URL}/send-reminders`);
+  } catch (err) {
+    // 409 = a run is already going (e.g. another admin clicked it): just
+    // wait for that one instead of failing.
+    if (!(axios.isAxiosError(err) && err.response?.status === 409)) {
+      throw err;
+    }
+  }
+
+  const deadline = Date.now() + 15 * 60 * 1000;
+
+  while (Date.now() < deadline) {
+    await wait(3000);
+
+    const { data } = await axios.get(`${API_URL}/reminder-status`);
+
+    if (!data.running) {
+      if (data.error) throw new Error(data.error);
+      if (data.summary) return data.summary as ReminderRunSummary;
+    }
+  }
+
+  throw new Error("Reminder run is taking too long");
 };
 
 // Add

@@ -12,19 +12,49 @@ const rtaReminderService = require("../Services/rtaReminderService");
 // instead of being sent anything.
 // =========================
 
-router.post("/send-reminders", async (req, res) => {
-  try {
-    const summary = await rtaReminderService.runNow();
-    res.json({
-      message: "Reminder run complete",
-      summary,
-    });
-  } catch (err) {
-    res.status(500).json({
-      message: "Failed to run RTA reminders",
-      error: err.message,
+// The run can take a minute or more (one email per engineer), so it runs
+// in the background: POST starts it and answers immediately, and the page
+// then asks GET /reminder-status until it is finished.
+const reminderRun = {
+  running: false,
+  startedAt: null,
+  finishedAt: null,
+  summary: null,
+  error: null,
+};
+
+router.post("/send-reminders", (req, res) => {
+  if (reminderRun.running || rtaReminderService.running) {
+    return res.status(409).json({
+      message: "A reminder run is already in progress.",
     });
   }
+
+  reminderRun.running = true;
+  reminderRun.startedAt = new Date().toISOString();
+  reminderRun.finishedAt = null;
+  reminderRun.summary = null;
+  reminderRun.error = null;
+
+  rtaReminderService
+    .runNow()
+    .then((summary) => {
+      reminderRun.summary = summary;
+    })
+    .catch((err) => {
+      console.error(err);
+      reminderRun.error = err.message || "Reminder run failed";
+    })
+    .finally(() => {
+      reminderRun.running = false;
+      reminderRun.finishedAt = new Date().toISOString();
+    });
+
+  res.status(202).json({ message: "Reminder run started" });
+});
+
+router.get("/reminder-status", (req, res) => {
+  res.json(reminderRun);
 });
 
 // =========================

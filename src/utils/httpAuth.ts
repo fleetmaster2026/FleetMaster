@@ -29,7 +29,7 @@ let pending = 0;
 const listeners = new Set<(n: number) => void>();
 
 const track = (url: string, method: string) =>
-  !!method && !/\/api\/chat/.test(url);
+  !!method && !/\/api\/chat|reminder-status/.test(url);
 
 function bump(delta: number) {
   pending = Math.max(0, pending + delta);
