@@ -1,3 +1,4 @@
+import { scrollPageTop } from "../utils/scrollTop";
 import { useEffect, useRef, useState } from "react";
 import type { FineRecord as Fine } from "../types/Fine";
 import type { Vehicle } from "../types/Vehicle";
@@ -184,6 +185,7 @@ const FineRegister = () => {
   };
 
   const handleEdit = (item: Fine) => {
+    scrollPageTop();
   setEditingId(item.id!);
   setFormData(item);
 

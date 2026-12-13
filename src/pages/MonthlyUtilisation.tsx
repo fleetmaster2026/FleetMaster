@@ -1,3 +1,4 @@
+import { scrollPageTop } from "../utils/scrollTop";
 import {
   FaSave,
   FaSyncAlt,
@@ -338,6 +339,7 @@ const handleSave = async () => {
   }
 };
 const handleEdit = (record: MonthlyUtilisationType) => {
+    scrollPageTop();
   setEditingId(record.id!);
   setFormData(record);
 

@@ -1,3 +1,4 @@
+import { scrollPageTop } from "../utils/scrollTop";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { RtaDocument } from "../types/RtaDocument";
@@ -283,6 +284,7 @@ const RtaDocuments = () => {
   };
 
   const handleEdit = (item: RtaDocument) => {
+    scrollPageTop();
     setEditingId(item.id!);
 
     setFormData(item);

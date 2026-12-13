@@ -1,3 +1,4 @@
+import { scrollPageTop } from "../utils/scrollTop";
 import { useEffect, useState } from "react";
 import { FaTimes, FaTruck, FaEdit } from "react-icons/fa";
 import type { Vehicle } from "../types/Vehicle";
@@ -185,6 +186,7 @@ useEffect(() => {
   };
 
   const handleEdit = (vehicle: Vehicle) => {
+    scrollPageTop();
     setEditingId(vehicle.id);
     setFormData(vehicle);
 

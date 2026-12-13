@@ -1,3 +1,4 @@
+import { scrollPageTop } from "../utils/scrollTop";
 import { useEffect, useRef, useState } from "react";
 import type { BreakdownRecord as Breakdown } from "../types/Breakdown";
 import type { Vehicle } from "../types/Vehicle";
@@ -253,6 +254,7 @@ const BreakdownRegister = () => {
   };
 
   const handleEdit = (item: Breakdown) => {
+    scrollPageTop();
   setEditingId(item.id!);
   setFormData(item);
 

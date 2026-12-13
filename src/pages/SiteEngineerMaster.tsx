@@ -1,3 +1,4 @@
+import { scrollPageTop } from "../utils/scrollTop";
 import { useEffect, useState } from "react";
 import {
   FaSave,
@@ -156,6 +157,7 @@ const SiteEngineerMaster = () => {
   const handleEdit = (
     item: SiteEngineer
   ) => {
+    scrollPageTop();
     setEditingId(item.id!);
 
     setFormData(item);
