@@ -233,11 +233,11 @@ class RTAReminderService {
 
         r.taxExpiry,
 
-        s.email,
+        COALESCE(se.email, NULLIF(TRIM(s.email), '')) AS email,
 
-        s.mobile,
+        COALESCE(NULLIF(TRIM(se.mobile), ''), NULLIF(TRIM(s.mobile), '')) AS mobile,
 
-        s.engineerName
+        COALESCE(s.engineerName, r.engineer) AS engineerName
 
     FROM (
 
@@ -279,6 +279,26 @@ class RTAReminderService {
 
     AND LOWER(TRIM(r.engineer)) =
         LOWER(TRIM(s.engineerName))
+
+    -- Primary match: the ENGINEER's name. An engineer's email belongs to
+    -- them whatever the site is called (and site names are often spelled
+    -- differently in the two registers, e.g. BHUBANESHWAR vs BHUBANESWAR).
+    -- Used when the engineer has exactly one email on file; otherwise the
+    -- site + engineer match above decides.
+    LEFT JOIN (
+
+        SELECT
+            LOWER(TRIM(engineerName)) AS nm,
+            MAX(TRIM(email)) AS email,
+            MAX(mobile) AS mobile
+        FROM site_engineers
+        WHERE email IS NOT NULL AND TRIM(email) <> ''
+        GROUP BY LOWER(TRIM(engineerName))
+        HAVING COUNT(DISTINCT LOWER(TRIM(email))) = 1
+
+    ) se
+
+    ON LOWER(TRIM(r.engineer)) = se.nm
 
     ORDER BY r.vehicleNo
 
@@ -336,8 +356,8 @@ class RTAReminderService {
                 `Scanning ${vehicles.length} vehicles...`
             );
 
-            // ── Group all vehicles by engineer email so each engineer
-            //    receives ONE combined email listing all their vehicles. ──
+            // ── Group vehicles by engineer so each engineer gets ONE combined
+            //    email, with a section for each of their sites. ──
             const engineerMap = new Map();
 
             for (const vehicle of vehicles) {
@@ -348,11 +368,12 @@ class RTAReminderService {
                 if (!reminders.length)
                     continue;
 
-                // Key: email (or fall back to engineer name so
-                // "no-email" vehicles are still counted individually)
+                                // One email per engineer. If the engineer looks after
+                // several sites, the email is split into one section per
+                // site (every vehicle belongs to exactly one site).
                 const key =
-                    vehicle.email ||
-                    `__noemail__${vehicle.engineer}__${vehicle.site}`;
+                    String(vehicle.email || "").trim().toLowerCase() ||
+                    `__noemail__${String(vehicle.engineer || "").trim().toLowerCase()}`;
 
                 if (!engineerMap.has(key)) {
 
@@ -489,6 +510,47 @@ class RTAReminderService {
 
 
     /**
+     * Add one summary row per site covered by this engineer's reminders.
+     */
+
+    addSiteRows(reminders, status) {
+
+        const bySite = new Map();
+
+        for (const r of reminders) {
+
+            const site = r.site || "-";
+
+            if (!bySite.has(site)) {
+                bySite.set(site, []);
+            }
+
+            bySite.get(site).push(r);
+
+        }
+
+        for (const [site, items] of bySite) {
+
+            this.summary.siteDetails.push({
+
+                site,
+
+                engineer: items[0].engineer,
+
+                vehicles: new Set(items.map(r => r.vehicleNo)).size,
+
+                alerts: items.length,
+
+                status
+
+            });
+
+        }
+
+    }
+
+
+    /**
      * Send reminder email
      */
 
@@ -506,19 +568,7 @@ class RTAReminderService {
 
                 this.summary.skipped++;
 
-                this.summary.siteDetails.push({
-
-                    site: vehicle.site,
-
-                    engineer: vehicle.engineer,
-
-                    vehicles: 1,
-
-                    alerts: reminders.length,
-
-                    status: "Mail Not Found"
-
-                });
+                this.addSiteRows(reminders, "Mail Not Found");
 
                 return;
 
@@ -537,19 +587,7 @@ class RTAReminderService {
 
                 this.summary.skipped++;
 
-                this.summary.siteDetails.push({
-
-                    site: vehicle.site,
-
-                    engineer: vehicle.engineer,
-
-                    vehicles: new Set(reminders.map(r => r.vehicleNo)).size,
-
-                    alerts: reminders.length,
-
-                    status: "Already Sent Today"
-
-                });
+                this.addSiteRows(reminders, "Already Sent Today");
 
                 return;
 
@@ -627,19 +665,7 @@ class RTAReminderService {
             this.summary.totalAlerts +=
                 reminders.length;
 
-            this.summary.siteDetails.push({
-
-                site: vehicle.site,
-
-                engineer: vehicle.engineer,
-
-                vehicles: uniqueVehicleCount,
-
-                alerts: reminders.length,
-
-                status: "Success"
-
-            });
+            this.addSiteRows(reminders, "Success");
 
             console.log(
 
@@ -661,19 +687,7 @@ class RTAReminderService {
 
             );
 
-            this.summary.siteDetails.push({
-
-                site: vehicle.site,
-
-                engineer: vehicle.engineer,
-
-                vehicles: 1,
-
-                alerts: reminders.length,
-
-                status: "Failed"
-
-            });
+            this.addSiteRows(reminders, "Failed");
 
             await this.saveEmailLog(
 
@@ -757,7 +771,7 @@ class RTAReminderService {
 
             moment().format("YYYY-MM-DD"),
 
-            vehicle.site,
+            [...new Set(reminders.map(r => r.site).filter(Boolean))].join(", ") || vehicle.site,
 
             vehicle.engineer,
 

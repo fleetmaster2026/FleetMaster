@@ -61,10 +61,50 @@ function buildRows(reminders) {
     .join("");
 }
 
+const TABLE_HEAD = `
+<tr>
+<th>Vehicle</th>
+<th>Vehicle Name</th>
+<th>Document</th>
+<th>Expiry Date</th>
+<th>Status</th>
+</tr>`;
+
+// One table per site, so an engineer who looks after several sites sees
+// each vehicle under the site it belongs to.
+function buildSiteSections(reminders) {
+  const bySite = new Map();
+
+  for (const r of reminders) {
+    const site = r.site || "-";
+    if (!bySite.has(site)) bySite.set(site, []);
+    bySite.get(site).push(r);
+  }
+
+  const multi = bySite.size > 1;
+
+  return [...bySite.entries()]
+    .map(
+      ([site, items]) => `
+<p style="margin:22px 0 0;"><b>Site:</b> ${site}${
+        multi
+          ? ` &nbsp;<span style="color:#777;">(${
+              new Set(items.map((r) => r.vehicleNo)).size
+            } vehicle${
+              new Set(items.map((r) => r.vehicleNo)).size === 1 ? "" : "s"
+            })</span>`
+          : ""
+      }</p>
+<table>
+${TABLE_HEAD}
+${buildRows(items)}
+</table>`
+    )
+    .join("\n");
+}
+
 function generateReminderEmail(vehicle, reminders) {
   const engineerName = vehicle.engineer || "Engineer";
-  const site = vehicle.site || "-";
-
   // Count unique vehicles in this batch
   const uniqueVehicles = [
     ...new Set(reminders.map(r => r.vehicleNo))
@@ -133,21 +173,7 @@ color:#777;
 
 <p>The following RTA documents for ${vehicleSummary} need your attention.</p>
 
-<p><b>Site:</b> ${site}</p>
-
-<table>
-
-<tr>
-<th>Vehicle</th>
-<th>Vehicle Name</th>
-<th>Document</th>
-<th>Expiry Date</th>
-<th>Status</th>
-</tr>
-
-${buildRows(reminders)}
-
-</table>
+${buildSiteSections(reminders)}
 
 <div class="footer">
 
