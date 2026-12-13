@@ -23,13 +23,13 @@ function handleUnauthorized() {
 }
 
 // ---- Global "something is loading" tracker -------------------------------
-// Counts GET requests in flight so a loader can be shown on any page while
+// Counts requests in flight (loading, saving, deleting, importing) so a loader can be shown on any page while
 // its data is coming in. Chat polling is ignored so it never flashes.
 let pending = 0;
 const listeners = new Set<(n: number) => void>();
 
 const track = (url: string, method: string) =>
-  method.toUpperCase() === "GET" && !/\/api\/chat/.test(url);
+  !!method && !/\/api\/chat/.test(url);
 
 function bump(delta: number) {
   pending = Math.max(0, pending + delta);
