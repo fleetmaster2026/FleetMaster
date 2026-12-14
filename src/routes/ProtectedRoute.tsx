@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import type { ReactElement } from "react";
 import { useAuth } from "../context/AuthContext";
+import LoaderCard from "../components/common/LoaderCard";
 
 /**
  * Wrap any route element with this to require login. While the stored
@@ -13,9 +14,8 @@ const ProtectedRoute = ({ children }: { children: ReactElement }) => {
 
   if (loading) {
     return (
-      <div className="loading-overlay loading-fullscreen" role="status">
-        <div className="loading-spinner" />
-        <span className="loading-text">Loading…</span>
+      <div className="loading-overlay loading-fullscreen is-active" role="status">
+        <LoaderCard label="Loading" />
       </div>
     );
   }
