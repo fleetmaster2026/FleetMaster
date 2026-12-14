@@ -9,6 +9,7 @@
  *       BREVO_API_KEY = API key from Brevo (SMTP & API -> API Keys)
  *       MAIL_FROM     = a sender address verified in Brevo
  *       MAIL_FROM_NAME (optional) = display name, default "FleetMaster"
+ *       MAIL_REPLY_TO  (optional) = where replies go, default MAIL_FROM
  *
  *  2. Otherwise            -> Gmail SMTP (works on your own laptop / paid
  *     hosting). Needs EMAIL_USER and EMAIL_PASS (Gmail app password).
@@ -50,6 +51,12 @@ async function sendWithBrevo({ to, subject, html }) {
           email: senderEmail,
         },
         to: recipients,
+        // Replies go to a real mailbox even when the visible sender address
+        // is rewritten by Brevo (it does that for gmail.com senders).
+        replyTo: {
+          email: process.env.MAIL_REPLY_TO || senderEmail,
+          name: process.env.MAIL_FROM_NAME || "FleetMaster",
+        },
         subject,
         htmlContent: html,
       }),
