@@ -1,6 +1,7 @@
 import { scrollPageTop } from "../utils/scrollTop";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import type { RtaDocument } from "../types/RtaDocument";
 import type { Vehicle } from "../types/Vehicle";
 
@@ -128,6 +129,7 @@ const DateOrTextField = ({
 };
 
 const RtaDocuments = () => {
+  const { isAdmin } = useAuth();
   const [records, setRecords] = useState<RtaDocument[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
 
@@ -679,6 +681,7 @@ cardRecords.forEach((item) => {
         <h1 className="page-title">RTA Documents</h1>
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          {isAdmin && (
           <button
             type="button"
             className="excel-btn"
@@ -690,6 +693,7 @@ cardRecords.forEach((item) => {
             <FaPaperPlane />
             &nbsp; {sendingReminders ? "Sending..." : "Send Reminder Emails"}
           </button>
+          )}
 
           <ExcelActions
             onExport={handleExport}
@@ -699,7 +703,7 @@ cardRecords.forEach((item) => {
         </div>
       </div>
 
-      {reminderResult && (
+      {isAdmin && reminderResult && (
         <div className="form-card no-print">
           <h2 className="section-title">
             Last Reminder Run
