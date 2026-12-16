@@ -202,12 +202,14 @@ useEffect(() => {
                 <input
                   type="text"
                   name="company_name"
+                  readOnly={!isAdmin}
                   className="form-control"
                   value={settings.company_name}
                   onChange={handleChange}
                 />
               </div>
 
+              {isAdmin && (
               <div className="mb-3">
                 <label className="form-label">
                   Company Logo
@@ -220,6 +222,7 @@ useEffect(() => {
                   onChange={uploadLogo}
                 />
               </div>
+              )}
 
               {settings.company_logo && (
                 <div className="mb-3 text-center">
@@ -246,6 +249,7 @@ useEffect(() => {
 
                 <textarea
                   name="address"
+                  readOnly={!isAdmin}
                   className="form-control"
                   rows={3}
                   value={settings.address}
@@ -261,6 +265,7 @@ useEffect(() => {
                 <input
                   type="text"
                   name="phone"
+                  readOnly={!isAdmin}
                   className="form-control"
                   value={settings.phone}
                   onChange={handleChange}
@@ -275,6 +280,7 @@ useEffect(() => {
                 <input
                   type="email"
                   name="email"
+                  readOnly={!isAdmin}
                   className="form-control"
                   value={settings.email}
                   onChange={handleChange}
@@ -289,6 +295,7 @@ useEffect(() => {
                 <input
                   type="text"
                   name="gst_number"
+                  readOnly={!isAdmin}
                   className="form-control"
                   value={settings.gst_number}
                   onChange={handleChange}
@@ -335,7 +342,7 @@ useEffect(() => {
   <div className="card shadow-sm">
 
     <div className="card-header fw-bold">
-      Session &amp; Security
+      {isAdmin ? "Session & Security" : "Security"}
     </div>
 
     <div className="card-body">
@@ -464,6 +471,7 @@ useEffect(() => {
 
 {/* Save Button */}
 
+{isAdmin && (
 <div className="col-12">
 
   <button
@@ -474,6 +482,7 @@ useEffect(() => {
   </button>
 
 </div>
+)}
 
       </div>
     </div>
