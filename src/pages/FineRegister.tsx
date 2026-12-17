@@ -600,49 +600,65 @@ const FineRegister = () => {
                 <ColumnFilterHeader columnKey="vehicleNo" label="Vehicle"
                   allValues={columnFilters.getUniqueValues("vehicleNo")}
                   selected={columnFilters.filters.vehicleNo}
-                  onApply={(v) => columnFilters.setColumnFilter("vehicleNo", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("vehicleNo", v)}
+                  sort={columnFilters.getSort("vehicleNo")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleNo", d)} />
               )}
               {isColumnVisible("projectCode") && (
                 <ColumnFilterHeader columnKey="projectCode" label="Project Code"
                   allValues={columnFilters.getUniqueValues("projectCode")}
                   selected={columnFilters.filters.projectCode}
-                  onApply={(v) => columnFilters.setColumnFilter("projectCode", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("projectCode", v)}
+                  sort={columnFilters.getSort("projectCode")}
+                  onSort={(d) => columnFilters.setColumnSort("projectCode", d)} />
               )}
               {isColumnVisible("site") && (
                 <ColumnFilterHeader columnKey="site" label="Site"
                   allValues={columnFilters.getUniqueValues("site")}
                   selected={columnFilters.filters.site}
-                  onApply={(v) => columnFilters.setColumnFilter("site", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("site", v)}
+                  sort={columnFilters.getSort("site")}
+                  onSort={(d) => columnFilters.setColumnSort("site", d)} />
               )}
               {isColumnVisible("engineer") && (
                 <ColumnFilterHeader columnKey="engineer" label="Engineer"
                   allValues={columnFilters.getUniqueValues("engineer")}
                   selected={columnFilters.filters.engineer}
-                  onApply={(v) => columnFilters.setColumnFilter("engineer", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("engineer", v)}
+                  sort={columnFilters.getSort("engineer")}
+                  onSort={(d) => columnFilters.setColumnSort("engineer", d)} />
               )}
               {isColumnVisible("fineDate") && (
                 <ColumnFilterHeader columnKey="fineDate" label="Date"
                   allValues={columnFilters.getUniqueValues("fineDate")}
                   selected={columnFilters.filters.fineDate}
-                  onApply={(v) => columnFilters.setColumnFilter("fineDate", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("fineDate", v)}
+                  sort={columnFilters.getSort("fineDate")}
+                  onSort={(d) => columnFilters.setColumnSort("fineDate", d)} />
               )}
               {isColumnVisible("fineReason") && (
                 <ColumnFilterHeader columnKey="fineReason" label="Reason"
                   allValues={columnFilters.getUniqueValues("fineReason")}
                   selected={columnFilters.filters.fineReason}
-                  onApply={(v) => columnFilters.setColumnFilter("fineReason", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("fineReason", v)}
+                  sort={columnFilters.getSort("fineReason")}
+                  onSort={(d) => columnFilters.setColumnSort("fineReason", d)} />
               )}
               {isColumnVisible("fineAmount") && (
                 <ColumnFilterHeader columnKey="fineAmount" label="Amount"
                   allValues={columnFilters.getUniqueValues("fineAmount")}
                   selected={columnFilters.filters.fineAmount}
-                  onApply={(v) => columnFilters.setColumnFilter("fineAmount", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("fineAmount", v)}
+                  sort={columnFilters.getSort("fineAmount")}
+                  onSort={(d) => columnFilters.setColumnSort("fineAmount", d)} />
               )}
               {isColumnVisible("remarks") && (
                 <ColumnFilterHeader columnKey="remarks" label="Remarks"
                   allValues={columnFilters.getUniqueValues("remarks")}
                   selected={columnFilters.filters.remarks}
-                  onApply={(v) => columnFilters.setColumnFilter("remarks", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("remarks", v)}
+                  sort={columnFilters.getSort("remarks")}
+                  onSort={(d) => columnFilters.setColumnSort("remarks", d)} />
               )}
               <th className="no-print">Action</th>
             </tr>

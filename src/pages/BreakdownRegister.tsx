@@ -835,86 +835,114 @@ const BreakdownRegister = () => {
                 <ColumnFilterHeader columnKey="businessUnit" label="BU"
                   allValues={columnFilters.getUniqueValues("businessUnit")}
                   selected={columnFilters.filters.businessUnit}
-                  onApply={(v) => columnFilters.setColumnFilter("businessUnit", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("businessUnit", v)}
+                  sort={columnFilters.getSort("businessUnit")}
+                  onSort={(d) => columnFilters.setColumnSort("businessUnit", d)} />
               )}
               {isColumnVisible("projectCode") && (
                 <ColumnFilterHeader columnKey="projectCode" label="Project Code"
                   allValues={columnFilters.getUniqueValues("projectCode")}
                   selected={columnFilters.filters.projectCode}
-                  onApply={(v) => columnFilters.setColumnFilter("projectCode", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("projectCode", v)}
+                  sort={columnFilters.getSort("projectCode")}
+                  onSort={(d) => columnFilters.setColumnSort("projectCode", d)} />
               )}
               {isColumnVisible("vehicleNo") && (
                 <ColumnFilterHeader columnKey="vehicleNo" label="Vehicle"
                   allValues={columnFilters.getUniqueValues("vehicleNo")}
                   selected={columnFilters.filters.vehicleNo}
-                  onApply={(v) => columnFilters.setColumnFilter("vehicleNo", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("vehicleNo", v)}
+                  sort={columnFilters.getSort("vehicleNo")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleNo", d)} />
               )}
               {isColumnVisible("vehicleName") && (
                 <ColumnFilterHeader columnKey="vehicleName" label="Vehicle Name"
                   allValues={columnFilters.getUniqueValues("vehicleName")}
                   selected={columnFilters.filters.vehicleName}
-                  onApply={(v) => columnFilters.setColumnFilter("vehicleName", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("vehicleName", v)}
+                  sort={columnFilters.getSort("vehicleName")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleName", d)} />
               )}
               {isColumnVisible("vehicleType") && (
                 <ColumnFilterHeader columnKey="vehicleType" label="Vehicle Type"
                   allValues={columnFilters.getUniqueValues("vehicleType")}
                   selected={columnFilters.filters.vehicleType}
-                  onApply={(v) => columnFilters.setColumnFilter("vehicleType", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("vehicleType", v)}
+                  sort={columnFilters.getSort("vehicleType")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleType", d)} />
               )}
               {isColumnVisible("site") && (
                 <ColumnFilterHeader columnKey="site" label="Site"
                   allValues={columnFilters.getUniqueValues("site")}
                   selected={columnFilters.filters.site}
-                  onApply={(v) => columnFilters.setColumnFilter("site", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("site", v)}
+                  sort={columnFilters.getSort("site")}
+                  onSort={(d) => columnFilters.setColumnSort("site", d)} />
               )}
               {isColumnVisible("engineer") && (
                 <ColumnFilterHeader columnKey="engineer" label="Engineer"
                   allValues={columnFilters.getUniqueValues("engineer")}
                   selected={columnFilters.filters.engineer}
-                  onApply={(v) => columnFilters.setColumnFilter("engineer", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("engineer", v)}
+                  sort={columnFilters.getSort("engineer")}
+                  onSort={(d) => columnFilters.setColumnSort("engineer", d)} />
               )}
               {isColumnVisible("breakdownDate") && (
                 <ColumnFilterHeader columnKey="breakdownDate" label="Date"
                   allValues={columnFilters.getUniqueValues("breakdownDate")}
                   selected={columnFilters.filters.breakdownDate}
-                  onApply={(v) => columnFilters.setColumnFilter("breakdownDate", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("breakdownDate", v)}
+                  sort={columnFilters.getSort("breakdownDate")}
+                  onSort={(d) => columnFilters.setColumnSort("breakdownDate", d)} />
               )}
               {isColumnVisible("breakdownDays") && (
                 <ColumnFilterHeader columnKey="breakdownDays" label="Days"
                   allValues={columnFilters.getUniqueValues("breakdownDays")}
                   selected={columnFilters.filters.breakdownDays}
-                  onApply={(v) => columnFilters.setColumnFilter("breakdownDays", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("breakdownDays", v)}
+                  sort={columnFilters.getSort("breakdownDays")}
+                  onSort={(d) => columnFilters.setColumnSort("breakdownDays", d)} />
               )}
               {isColumnVisible("breakdownType") && (
                 <ColumnFilterHeader columnKey="breakdownType" label="Type"
                   allValues={columnFilters.getUniqueValues("breakdownType")}
                   selected={columnFilters.filters.breakdownType}
-                  onApply={(v) => columnFilters.setColumnFilter("breakdownType", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("breakdownType", v)}
+                  sort={columnFilters.getSort("breakdownType")}
+                  onSort={(d) => columnFilters.setColumnSort("breakdownType", d)} />
               )}
               {isColumnVisible("breakdownDescription") && (
                 <ColumnFilterHeader columnKey="breakdownDescription" label="Description"
                   allValues={columnFilters.getUniqueValues("breakdownDescription")}
                   selected={columnFilters.filters.breakdownDescription}
-                  onApply={(v) => columnFilters.setColumnFilter("breakdownDescription", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("breakdownDescription", v)}
+                  sort={columnFilters.getSort("breakdownDescription")}
+                  onSort={(d) => columnFilters.setColumnSort("breakdownDescription", d)} />
               )}
               {isColumnVisible("estimatedAmount") && (
                 <ColumnFilterHeader columnKey="estimatedAmount" label="Amount"
                   allValues={columnFilters.getUniqueValues("estimatedAmount")}
                   selected={columnFilters.filters.estimatedAmount}
-                  onApply={(v) => columnFilters.setColumnFilter("estimatedAmount", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("estimatedAmount", v)}
+                  sort={columnFilters.getSort("estimatedAmount")}
+                  onSort={(d) => columnFilters.setColumnSort("estimatedAmount", d)} />
               )}
               {isColumnVisible("approvalStatus") && (
                 <ColumnFilterHeader columnKey="approvalStatus" label="Approval"
                   allValues={columnFilters.getUniqueValues("approvalStatus")}
                   selected={columnFilters.filters.approvalStatus}
                   onApply={(v) => columnFilters.setColumnFilter("approvalStatus", v)}
+                  sort={columnFilters.getSort("approvalStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("approvalStatus", d)}
                   valueColors={{ "Approved": "#16a34a", "Rejected": "#dc2626" }} />
               )}
               {isColumnVisible("remarks") && (
                 <ColumnFilterHeader columnKey="remarks" label="Remarks"
                   allValues={columnFilters.getUniqueValues("remarks")}
                   selected={columnFilters.filters.remarks}
-                  onApply={(v) => columnFilters.setColumnFilter("remarks", v)} />
+                  onApply={(v) => columnFilters.setColumnFilter("remarks", v)}
+                  sort={columnFilters.getSort("remarks")}
+                  onSort={(d) => columnFilters.setColumnSort("remarks", d)} />
               )}
               <th className="no-print">Action</th>
             </tr>

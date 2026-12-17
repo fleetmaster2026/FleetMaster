@@ -909,6 +909,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("utilisationMonth")}
               selected={columnFilters.filters.utilisationMonth}
               onApply={(v) => columnFilters.setColumnFilter("utilisationMonth", v)}
+                  sort={columnFilters.getSort("utilisationMonth")}
+                  onSort={(d) => columnFilters.setColumnSort("utilisationMonth", d)}
             />
           )}
           {isColumnVisible("vehicleNo") && (
@@ -918,6 +920,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("vehicleNo")}
               selected={columnFilters.filters.vehicleNo}
               onApply={(v) => columnFilters.setColumnFilter("vehicleNo", v)}
+                  sort={columnFilters.getSort("vehicleNo")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleNo", d)}
             />
           )}
           {isColumnVisible("projectCode") && (
@@ -927,6 +931,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("projectCode")}
               selected={columnFilters.filters.projectCode}
               onApply={(v) => columnFilters.setColumnFilter("projectCode", v)}
+                  sort={columnFilters.getSort("projectCode")}
+                  onSort={(d) => columnFilters.setColumnSort("projectCode", d)}
             />
           )}
           {isColumnVisible("site") && (
@@ -936,6 +942,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("site")}
               selected={columnFilters.filters.site}
               onApply={(v) => columnFilters.setColumnFilter("site", v)}
+                  sort={columnFilters.getSort("site")}
+                  onSort={(d) => columnFilters.setColumnSort("site", d)}
             />
           )}
           {isColumnVisible("engineer") && (
@@ -945,6 +953,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("engineer")}
               selected={columnFilters.filters.engineer}
               onApply={(v) => columnFilters.setColumnFilter("engineer", v)}
+                  sort={columnFilters.getSort("engineer")}
+                  onSort={(d) => columnFilters.setColumnSort("engineer", d)}
             />
           )}
           {isColumnVisible("kmUtilisation") && (
@@ -954,6 +964,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("kmUtilisation")}
               selected={columnFilters.filters.kmUtilisation}
               onApply={(v) => columnFilters.setColumnFilter("kmUtilisation", v)}
+                  sort={columnFilters.getSort("kmUtilisation")}
+                  onSort={(d) => columnFilters.setColumnSort("kmUtilisation", d)}
             />
           )}
           {isColumnVisible("hoursUtilisation") && (
@@ -963,6 +975,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("hoursUtilisation")}
               selected={columnFilters.filters.hoursUtilisation}
               onApply={(v) => columnFilters.setColumnFilter("hoursUtilisation", v)}
+                  sort={columnFilters.getSort("hoursUtilisation")}
+                  onSort={(d) => columnFilters.setColumnSort("hoursUtilisation", d)}
             />
           )}
           {isColumnVisible("remarks") && (
@@ -972,6 +986,8 @@ Monthly Utilisation Records
               allValues={columnFilters.getUniqueValues("remarks")}
               selected={columnFilters.filters.remarks}
               onApply={(v) => columnFilters.setColumnFilter("remarks", v)}
+                  sort={columnFilters.getSort("remarks")}
+                  onSort={(d) => columnFilters.setColumnSort("remarks", d)}
             />
           )}
           <th className="no-print">Actions</th>

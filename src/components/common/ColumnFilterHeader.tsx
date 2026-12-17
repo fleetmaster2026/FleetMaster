@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FaFilter, FaSearch } from "react-icons/fa";
+import { FaFilter, FaSearch, FaSortAlphaDown, FaSortAlphaUp } from "react-icons/fa";
 
 interface Props {
   label: React.ReactNode;
@@ -16,6 +16,10 @@ interface Props {
    * filter list itself reads as a colour filter rather than a plain list.
    */
   valueColors?: Record<string, string>;
+  /** Current sort on this column, or null/undefined when not sorted by it. */
+  sort?: "asc" | "desc" | null;
+  /** Called with the new direction, or null to remove the sort. */
+  onSort?: (dir: "asc" | "desc" | null) => void;
 }
 
 /**
@@ -31,6 +35,8 @@ const ColumnFilterHeader = ({
   selected,
   onApply,
   valueColors,
+  sort,
+  onSort,
 }: Props) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -101,6 +107,11 @@ const ColumnFilterHeader = ({
     setOpen(false);
   };
 
+  const handleSort = (dir: "asc" | "desc") => {
+    onSort?.(sort === dir ? null : dir);
+    setOpen(false);
+  };
+
   const handleClear = () => {
     onApply(null);
     setOpen(false);
@@ -110,10 +121,15 @@ const ColumnFilterHeader = ({
     <th className="col-filter-th">
       <div className="col-filter-th-inner" ref={wrapperRef}>
         <span>{label}</span>
+        {sort && (
+          <span className="col-sort-mark no-print" title={sort === "asc" ? "Sorted A to Z" : "Sorted Z to A"}>
+            {sort === "asc" ? "▲" : "▼"}
+          </span>
+        )}
 
         <button
           type="button"
-          className={`col-filter-btn no-print${isFiltered ? " active" : ""}`}
+          className={`col-filter-btn no-print${isFiltered || sort ? " active" : ""}`}
           onClick={() => setOpen((prev) => !prev)}
           title={`Filter ${typeof label === "string" ? label : columnKey}`}
         >
@@ -122,6 +138,24 @@ const ColumnFilterHeader = ({
 
         {open && (
           <div className="col-filter-menu no-print">
+            {onSort && (
+              <div className="col-sort-group">
+                <button
+                  type="button"
+                  className={`col-sort-btn${sort === "asc" ? " active" : ""}`}
+                  onClick={() => handleSort("asc")}
+                >
+                  <FaSortAlphaDown /> Sort A to Z
+                </button>
+                <button
+                  type="button"
+                  className={`col-sort-btn${sort === "desc" ? " active" : ""}`}
+                  onClick={() => handleSort("desc")}
+                >
+                  <FaSortAlphaUp /> Sort Z to A
+                </button>
+              </div>
+            )}
             <div className="col-filter-search">
               <FaSearch />
               <input

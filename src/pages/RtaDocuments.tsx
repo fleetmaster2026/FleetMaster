@@ -1099,6 +1099,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("vehicleNo")}
                   selected={columnFilters.filters.vehicleNo}
                   onApply={(v) => columnFilters.setColumnFilter("vehicleNo", v)}
+                  sort={columnFilters.getSort("vehicleNo")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleNo", d)}
                 />
               )}
               {isColumnVisible("vehicleName") && (
@@ -1108,6 +1110,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("vehicleName")}
                   selected={columnFilters.filters.vehicleName}
                   onApply={(v) => columnFilters.setColumnFilter("vehicleName", v)}
+                  sort={columnFilters.getSort("vehicleName")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleName", d)}
                 />
               )}
               {isColumnVisible("vehicleType") && (
@@ -1117,6 +1121,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("vehicleType")}
                   selected={columnFilters.filters.vehicleType}
                   onApply={(v) => columnFilters.setColumnFilter("vehicleType", v)}
+                  sort={columnFilters.getSort("vehicleType")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleType", d)}
                 />
               )}
               {isColumnVisible("registeringRTO") && (
@@ -1126,6 +1132,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("registeringRTO")}
                   selected={columnFilters.filters.registeringRTO}
                   onApply={(v) => columnFilters.setColumnFilter("registeringRTO", v)}
+                  sort={columnFilters.getSort("registeringRTO")}
+                  onSort={(d) => columnFilters.setColumnSort("registeringRTO", d)}
                 />
               )}
               {isColumnVisible("site") && (
@@ -1135,6 +1143,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("site")}
                   selected={columnFilters.filters.site}
                   onApply={(v) => columnFilters.setColumnFilter("site", v)}
+                  sort={columnFilters.getSort("site")}
+                  onSort={(d) => columnFilters.setColumnSort("site", d)}
                 />
               )}
               {isColumnVisible("engineer") && (
@@ -1144,6 +1154,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("engineer")}
                   selected={columnFilters.filters.engineer}
                   onApply={(v) => columnFilters.setColumnFilter("engineer", v)}
+                  sort={columnFilters.getSort("engineer")}
+                  onSort={(d) => columnFilters.setColumnSort("engineer", d)}
                 />
               )}
               {isColumnVisible("registrationDate") && (
@@ -1153,6 +1165,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("registrationDate")}
                   selected={columnFilters.filters.registrationDate}
                   onApply={(v) => columnFilters.setColumnFilter("registrationDate", v)}
+                  sort={columnFilters.getSort("registrationDate")}
+                  onSort={(d) => columnFilters.setColumnSort("registrationDate", d)}
                 />
               )}
               {isColumnVisible("vehicleAge") && (
@@ -1162,6 +1176,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("vehicleAgeStatus")}
                   selected={columnFilters.filters.vehicleAgeStatus}
                   onApply={(v) => columnFilters.setColumnFilter("vehicleAgeStatus", v)}
+                  sort={columnFilters.getSort("vehicleAgeStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("vehicleAgeStatus", d)}
                   valueColors={AGE_STATUS_COLORS}
                 />
               )}
@@ -1172,6 +1188,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("insuranceStatus")}
                   selected={columnFilters.filters.insuranceStatus}
                   onApply={(v) => columnFilters.setColumnFilter("insuranceStatus", v)}
+                  sort={columnFilters.getSort("insuranceStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("insuranceStatus", d)}
                   valueColors={EXPIRY_STATUS_COLORS}
                 />
               )}
@@ -1182,6 +1200,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("fitnessStatus")}
                   selected={columnFilters.filters.fitnessStatus}
                   onApply={(v) => columnFilters.setColumnFilter("fitnessStatus", v)}
+                  sort={columnFilters.getSort("fitnessStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("fitnessStatus", d)}
                   valueColors={EXPIRY_STATUS_COLORS}
                 />
               )}
@@ -1192,6 +1212,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("permitStatus")}
                   selected={columnFilters.filters.permitStatus}
                   onApply={(v) => columnFilters.setColumnFilter("permitStatus", v)}
+                  sort={columnFilters.getSort("permitStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("permitStatus", d)}
                   valueColors={EXPIRY_STATUS_COLORS}
                 />
               )}
@@ -1202,6 +1224,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("pollutionStatus")}
                   selected={columnFilters.filters.pollutionStatus}
                   onApply={(v) => columnFilters.setColumnFilter("pollutionStatus", v)}
+                  sort={columnFilters.getSort("pollutionStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("pollutionStatus", d)}
                   valueColors={EXPIRY_STATUS_COLORS}
                 />
               )}
@@ -1212,6 +1236,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("taxStatus")}
                   selected={columnFilters.filters.taxStatus}
                   onApply={(v) => columnFilters.setColumnFilter("taxStatus", v)}
+                  sort={columnFilters.getSort("taxStatus")}
+                  onSort={(d) => columnFilters.setColumnSort("taxStatus", d)}
                   valueColors={EXPIRY_STATUS_COLORS}
                 />
               )}
@@ -1222,6 +1248,8 @@ cardRecords.forEach((item) => {
                   allValues={columnFilters.getUniqueValues("remarks")}
                   selected={columnFilters.filters.remarks}
                   onApply={(v) => columnFilters.setColumnFilter("remarks", v)}
+                  sort={columnFilters.getSort("remarks")}
+                  onSort={(d) => columnFilters.setColumnSort("remarks", d)}
                 />
               )}
               <th className="no-print">Action</th>

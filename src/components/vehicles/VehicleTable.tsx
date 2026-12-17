@@ -75,6 +75,8 @@ const VehicleTable = ({
         allValues={columnFilters.getUniqueValues(key)}
         selected={columnFilters.filters[key]}
         onApply={(values) => columnFilters.setColumnFilter(key, values)}
+        sort={columnFilters.getSort(key)}
+        onSort={(d) => columnFilters.setColumnSort(key, d)}
         valueColors={valueColors}
       />
     );

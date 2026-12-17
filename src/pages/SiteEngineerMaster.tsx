@@ -618,6 +618,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("siteLocation")}
                   selected={columnFilters.filters.siteLocation}
                   onApply={(v) => columnFilters.setColumnFilter("siteLocation", v)}
+                  sort={columnFilters.getSort("siteLocation")}
+                  onSort={(d) => columnFilters.setColumnSort("siteLocation", d)}
                 />
               )}
               {isColumnVisible("projectCode") && (
@@ -627,6 +629,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("projectCode")}
                   selected={columnFilters.filters.projectCode}
                   onApply={(v) => columnFilters.setColumnFilter("projectCode", v)}
+                  sort={columnFilters.getSort("projectCode")}
+                  onSort={(d) => columnFilters.setColumnSort("projectCode", d)}
                 />
               )}
               {isColumnVisible("businessUnit") && (
@@ -636,6 +640,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("businessUnit")}
                   selected={columnFilters.filters.businessUnit}
                   onApply={(v) => columnFilters.setColumnFilter("businessUnit", v)}
+                  sort={columnFilters.getSort("businessUnit")}
+                  onSort={(d) => columnFilters.setColumnSort("businessUnit", d)}
                 />
               )}
               {isColumnVisible("engineerName") && (
@@ -645,6 +651,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("engineerName")}
                   selected={columnFilters.filters.engineerName}
                   onApply={(v) => columnFilters.setColumnFilter("engineerName", v)}
+                  sort={columnFilters.getSort("engineerName")}
+                  onSort={(d) => columnFilters.setColumnSort("engineerName", d)}
                 />
               )}
               {isColumnVisible("mobile") && (
@@ -654,6 +662,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("mobile")}
                   selected={columnFilters.filters.mobile}
                   onApply={(v) => columnFilters.setColumnFilter("mobile", v)}
+                  sort={columnFilters.getSort("mobile")}
+                  onSort={(d) => columnFilters.setColumnSort("mobile", d)}
                 />
               )}
               {isColumnVisible("email") && (
@@ -663,6 +673,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("email")}
                   selected={columnFilters.filters.email}
                   onApply={(v) => columnFilters.setColumnFilter("email", v)}
+                  sort={columnFilters.getSort("email")}
+                  onSort={(d) => columnFilters.setColumnSort("email", d)}
                 />
               )}
               {isColumnVisible("designation") && (
@@ -672,6 +684,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("designation")}
                   selected={columnFilters.filters.designation}
                   onApply={(v) => columnFilters.setColumnFilter("designation", v)}
+                  sort={columnFilters.getSort("designation")}
+                  onSort={(d) => columnFilters.setColumnSort("designation", d)}
                 />
               )}
               {isColumnVisible("projectManagerName") && (
@@ -681,6 +695,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("projectManagerName")}
                   selected={columnFilters.filters.projectManagerName}
                   onApply={(v) => columnFilters.setColumnFilter("projectManagerName", v)}
+                  sort={columnFilters.getSort("projectManagerName")}
+                  onSort={(d) => columnFilters.setColumnSort("projectManagerName", d)}
                 />
               )}
               {isColumnVisible("pmContact") && (
@@ -690,6 +706,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("pmContact")}
                   selected={columnFilters.filters.pmContact}
                   onApply={(v) => columnFilters.setColumnFilter("pmContact", v)}
+                  sort={columnFilters.getSort("pmContact")}
+                  onSort={(d) => columnFilters.setColumnSort("pmContact", d)}
                 />
               )}
               {isColumnVisible("pmEmail") && (
@@ -699,6 +717,8 @@ const SiteEngineerMaster = () => {
                   allValues={columnFilters.getUniqueValues("pmEmail")}
                   selected={columnFilters.filters.pmEmail}
                   onApply={(v) => columnFilters.setColumnFilter("pmEmail", v)}
+                  sort={columnFilters.getSort("pmEmail")}
+                  onSort={(d) => columnFilters.setColumnSort("pmEmail", d)}
                 />
               )}
               <th className="no-print">Action</th>
