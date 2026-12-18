@@ -536,6 +536,32 @@ return {
 };
 };
 
+
+// Soft-chip expiry cell: tinted card with a coloured edge, the date, and
+// the days left / overdue underneath. Same font as the rest of the table.
+const EXPIRY_TONE: Record<string, string> = {
+  "badge-green": "tone-ok",
+  "badge-orange": "tone-warn",
+  "badge-red": "tone-bad",
+  "badge-gray": "tone-na",
+};
+
+const ExpiryChip = ({ date }: { date: string }) => {
+  const badge = getExpiryBadge(date);
+  const tone = EXPIRY_TONE[badge.className] || "tone-na";
+
+  if (!badge.days) {
+    return <span className="expiry-na">{badge.text}</span>;
+  }
+
+  return (
+    <span className={`expiry-chip ${tone}`}>
+      <b>{badge.text}</b>
+      <i>{badge.days.replace(" Ago", " overdue")}</i>
+    </span>
+  );
+};
+
 // ================= VEHICLE AGE =================
 // getVehicleAge / getAgeStatus / AGE_STATUS_COLORS now live in
 // ../utils/vehicleAge so Vehicle Master can use the exact same rules -
@@ -1088,7 +1114,7 @@ cardRecords.forEach((item) => {
         </h2>
 
         <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table rta-table">
           <thead>
             <tr>
               <th>Sr.No</th>
@@ -1299,49 +1325,19 @@ cardRecords.forEach((item) => {
                 )}
 
                 {isColumnVisible("insuranceExpiry") && (
-                  <td>
-    <div className={getExpiryBadge(item.insuranceExpiry).className}>
-      {getExpiryBadge(item.insuranceExpiry).text}
-    </div>
-
-    <small>{getExpiryBadge(item.insuranceExpiry).days}</small>
-  </td>
+                  <td><ExpiryChip date={item.insuranceExpiry} /></td>
                 )}
                 {isColumnVisible("fitnessExpiry") && (
-                  <td>
-    <div className={getExpiryBadge(item.fitnessExpiry).className}>
-      {getExpiryBadge(item.fitnessExpiry).text}
-    </div>
-
-    <small>{getExpiryBadge(item.fitnessExpiry).days}</small>
-  </td>
+                  <td><ExpiryChip date={item.fitnessExpiry} /></td>
                 )}
                 {isColumnVisible("permitExpiry") && (
-                  <td>
-    <div className={getExpiryBadge(item.permitExpiry).className}>
-      {getExpiryBadge(item.permitExpiry).text}
-    </div>
-
-    <small>{getExpiryBadge(item.permitExpiry).days}</small>
-  </td>
+                  <td><ExpiryChip date={item.permitExpiry} /></td>
                 )}
                 {isColumnVisible("pollutionExpiry") && (
-                  <td>
-    <div className={getExpiryBadge(item.pollutionExpiry).className}>
-      {getExpiryBadge(item.pollutionExpiry).text}
-    </div>
-
-    <small>{getExpiryBadge(item.pollutionExpiry).days}</small>
-  </td>
+                  <td><ExpiryChip date={item.pollutionExpiry} /></td>
                 )}
                 {isColumnVisible("taxExpiry") && (
-                  <td>
-    <div className={getExpiryBadge(item.taxExpiry).className}>
-      {getExpiryBadge(item.taxExpiry).text}
-    </div>
-
-    <small>{getExpiryBadge(item.taxExpiry).days}</small>
-  </td>
+                  <td><ExpiryChip date={item.taxExpiry} /></td>
                 )}
 
                 {isColumnVisible("remarks") && <td>{item.remarks}</td>}

@@ -1853,3 +1853,92 @@ body.dark .col-sort-btn.active,
 body.dark .col-sort-mark {
   color: #5fc4bf;
 }
+
+
+/* ---------- RTA Documents: soft expiry chips ---------- */
+.rta-table .expiry-chip {
+  --c: var(--success, #2f7d4f);
+  --b: var(--success-bg, #e4f2e9);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 116px;
+  padding: 7px 11px 7px 12px;
+  border-radius: 11px;
+  background: var(--b);
+  border-left: 4px solid var(--c);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.rta-table .expiry-chip.tone-warn {
+  --c: var(--warning, #b5750f);
+  --b: var(--warning-bg, #fbf0d9);
+}
+
+.rta-table .expiry-chip.tone-bad {
+  --c: var(--danger, #c1401f);
+  --b: var(--danger-bg, #fbe6df);
+}
+
+.rta-table .expiry-chip.tone-na {
+  --c: #6b6252;
+  --b: #eee9dc;
+}
+
+.rta-table .expiry-chip b {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-900, #221e17);
+  font-variant-numeric: tabular-nums;
+}
+
+.rta-table .expiry-chip i {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c);
+}
+
+.rta-table .expiry-na {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: #eee9dc;
+  color: #6b6252;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* vehicle age: soft pills instead of solid blocks */
+.rta-table .age-green,
+.rta-table .age-orange,
+.rta-table .age-red,
+.rta-table .age-gray {
+  padding: 3px 10px;
+  font-weight: 700;
+}
+
+.rta-table .age-green { background: #e4f2e9; color: #2f7d4f; }
+.rta-table .age-orange { background: #fbf0d9; color: #a8690b; }
+.rta-table .age-red { background: #fbe6df; color: #b23a1b; }
+.rta-table .age-gray { background: #eee9dc; color: #6b6252; }
+
+.rta-table tbody tr:hover {
+  background: color-mix(in srgb, #1f6f6d 7%, transparent);
+}
+
+body.dark .rta-table .expiry-chip {
+  --c: #5fc08a;
+  --b: #1c3326;
+}
+body.dark .rta-table .expiry-chip.tone-warn { --c: #e3a847; --b: #392c12; }
+body.dark .rta-table .expiry-chip.tone-bad { --c: #f0806a; --b: #3b1d16; }
+body.dark .rta-table .expiry-chip.tone-na { --c: #b3a98f; --b: #2a251c; }
+body.dark .rta-table .expiry-chip b { color: #ece5d3; }
+body.dark .rta-table .expiry-na { background: #2a251c; color: #b3a98f; }
+body.dark .rta-table .age-green { background: #1c3326; color: #5fc08a; }
+body.dark .rta-table .age-orange { background: #392c12; color: #e3a847; }
+body.dark .rta-table .age-red { background: #3b1d16; color: #f0806a; }
+body.dark .rta-table .age-gray { background: #2a251c; color: #b3a98f; }
