@@ -1912,20 +1912,20 @@ body.dark .col-sort-mark {
 }
 
 /* vehicle age: soft pills instead of solid blocks */
-.rta-table .age-green,
-.rta-table .age-orange,
-.rta-table .age-red,
-.rta-table .age-gray {
+.age-green,
+.age-orange,
+.age-red,
+.age-gray {
   padding: 3px 10px;
   font-weight: 700;
 }
 
-.rta-table .age-green { background: #e4f2e9; color: #2f7d4f; }
-.rta-table .age-orange { background: #fbf0d9; color: #a8690b; }
-.rta-table .age-red { background: #fbe6df; color: #b23a1b; }
-.rta-table .age-gray { background: #eee9dc; color: #6b6252; }
+.age-green { background: #e4f2e9; color: #2f7d4f; }
+.age-orange { background: #fbf0d9; color: #a8690b; }
+.age-red { background: #fbe6df; color: #b23a1b; }
+.age-gray { background: #eee9dc; color: #6b6252; }
 
-.rta-table tbody tr:hover {
+.data-table tbody tr:hover {
   background: color-mix(in srgb, #1f6f6d 7%, transparent);
 }
 
@@ -1938,7 +1938,48 @@ body.dark .rta-table .expiry-chip.tone-bad { --c: #f0806a; --b: #3b1d16; }
 body.dark .rta-table .expiry-chip.tone-na { --c: #b3a98f; --b: #2a251c; }
 body.dark .rta-table .expiry-chip b { color: #ece5d3; }
 body.dark .rta-table .expiry-na { background: #2a251c; color: #b3a98f; }
-body.dark .rta-table .age-green { background: #1c3326; color: #5fc08a; }
-body.dark .rta-table .age-orange { background: #392c12; color: #e3a847; }
-body.dark .rta-table .age-red { background: #3b1d16; color: #f0806a; }
-body.dark .rta-table .age-gray { background: #2a251c; color: #b3a98f; }
+body.dark .age-green { background: #1c3326; color: #5fc08a; }
+body.dark .age-orange { background: #392c12; color: #e3a847; }
+body.dark .age-red { background: #3b1d16; color: #f0806a; }
+body.dark .age-gray { background: #2a251c; color: #b3a98f; }
+
+
+/* ---------- App-wide: soft status pills + bolder record text ---------- */
+.badge-green,
+.badge-red,
+.badge-gray,
+.badge-orange {
+  padding: 3px 11px;
+  font-weight: 700;
+}
+
+.badge-green { background: #e4f2e9; color: #2f7d4f; }
+.badge-red { background: #fbe6df; color: #b23a1b; }
+.badge-orange { background: #fbf0d9; color: #a8690b; }
+.badge-gray { background: #eee9dc; color: #6b6252; }
+
+body.dark .badge-green { background: #1c3326; color: #5fc08a; }
+body.dark .badge-red { background: #3b1d16; color: #f0806a; }
+body.dark .badge-orange { background: #392c12; color: #e3a847; }
+body.dark .badge-gray { background: #2a251c; color: #b3a98f; }
+
+/* record details: semi-bold so they read thick and clear */
+.data-table td {
+  font-weight: 600;
+}
+
+.data-table td:nth-child(2) {
+  font-weight: 700;
+}
+
+.data-table td small {
+  font-weight: 600;
+}
+
+/* utilisation % pills (km / hours): same soft look */
+.badge.green { background: #e4f2e9; color: #2f7d4f; }
+.badge.orange { background: #fbf0d9; color: #a8690b; }
+.badge.red { background: #fbe6df; color: #b23a1b; }
+body.dark .badge.green { background: #1c3326; color: #5fc08a; }
+body.dark .badge.orange { background: #392c12; color: #e3a847; }
+body.dark .badge.red { background: #3b1d16; color: #f0806a; }
