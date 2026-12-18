@@ -22,6 +22,24 @@ require("dotenv").config();
 const BREVO_URL =
   process.env.BREVO_API_URL || "https://api.brevo.com/v3/smtp/email";
 
+// Plain-text copy of the HTML mail. Mail with only an HTML part is judged
+// more harshly by spam filters, so every message carries both.
+function htmlToText(html) {
+  return String(html || "")
+    .replace(/>\s+</g, "><")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<\/(tr|p|h\d|div|table)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(td|th)>/gi, "  |  ")
+    .replace(/\|\s*\n/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 async function sendWithBrevo({ to, subject, html }) {
   const senderEmail = process.env.MAIL_FROM || process.env.EMAIL_USER;
 
@@ -59,6 +77,7 @@ async function sendWithBrevo({ to, subject, html }) {
         },
         subject,
         htmlContent: html,
+        textContent: htmlToText(html),
       }),
       signal: controller.signal,
     });
@@ -119,6 +138,7 @@ async function sendMail(options) {
 
   return getSmtp().sendMail({
     from: process.env.EMAIL_USER,
+    text: htmlToText(options.html),
     ...options,
   });
 }

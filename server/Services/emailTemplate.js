@@ -2,201 +2,177 @@
  * ============================================================================
  * FleetMaster Engineer Reminder Email Builder
  * ============================================================================
- * generateReminderEmail(vehicle, reminders)
- *   vehicle   -> the vehicle/engineer row from RTAReminderService.getVehicles()
- *                { vehicleNo, vehicleName, vehicleType, site, engineer, email, ... }
- *   reminders -> array of reminder objects built by RTAReminderService.createReminder()
- *                { vehicleNo, vehicleName, vehicleType, site, engineer, document,
- *                  expiryDate, remaining }
+ * generateReminderEmail(vehicle, reminders, options)
+ *   vehicle   -> { engineer, email, ... }
+ *   reminders -> [{ vehicleNo, vehicleName, site, engineer, document,
+ *                   expiryDate, remaining }]
+ *   options   -> { repeat: true } adds a "sent again" banner
+ *
+ * Built with tables and inline styles only, because Outlook (which MEIL
+ * uses) ignores most <style> blocks and modern CSS.
  * ============================================================================
  */
 
+const COLORS = {
+  expired: { bg: "#fdecea", color: "#b23a1b" },
+  soon: { bg: "#fff3cd", color: "#8a5a00" },
+  later: { bg: "#e6f4ea", color: "#1e7e34" },
+};
+
+// 2026-12-24 or 24-12-2026 -> 24-12-2026 (same format as the app)
+function formatDate(value) {
+  if (!value) return "-";
+  const s = String(value).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[3]}-${iso[2]}-${iso[1]}`;
+  return s;
+}
+
 function statusLabel(remaining) {
   if (remaining < 0) {
-    const days = Math.abs(remaining);
-    return `Expired ${days} day${days === 1 ? "" : "s"} ago`;
+    const d = Math.abs(remaining);
+    return `Expired ${d} day${d === 1 ? "" : "s"} ago`;
   }
-
   if (remaining === 0) return "Expires today";
-
   return `Expires in ${remaining} day${remaining === 1 ? "" : "s"}`;
 }
 
-function statusStyle(remaining) {
-  if (remaining <= 0) return { bg: "#fdecea", color: "#c0392b" }; // expired / today - red
-  if (remaining <= 7) return { bg: "#fff3cd", color: "#8a6d3b" }; // urgent - amber
-  return { bg: "#e6f4ea", color: "#1e7e34" }; // upcoming - green
+function tone(remaining) {
+  if (remaining <= 0) return COLORS.expired;
+  if (remaining <= 7) return COLORS.soon;
+  return COLORS.later;
 }
 
-function statusBadge(remaining) {
-  const style = statusStyle(remaining);
-  return `<span style="background:${style.bg};color:${style.color};padding:4px 10px;border-radius:12px;font-size:12px;font-weight:bold;white-space:nowrap;">${statusLabel(
+function badge(remaining) {
+  const t = tone(remaining);
+  return `<span style="background:${t.bg};color:${t.color};padding:4px 10px;border-radius:12px;font-size:12px;font-weight:bold;white-space:nowrap;">${statusLabel(
     remaining
   )}</span>`;
 }
 
-function buildRows(reminders) {
-  if (!reminders || !reminders.length) {
-    return `
-      <tr>
-        <td colspan="5" style="text-align:center;color:#777;padding:20px;">
-          No document alerts for this vehicle.
-        </td>
-      </tr>
-    `;
-  }
+const TH =
+  'style="background:#1f4e78;color:#ffffff;padding:10px;text-align:left;font-size:13px;"';
+const TD =
+  'style="padding:10px;border:1px solid #e3e3e3;font-size:14px;color:#222222;"';
 
-  return reminders
+function buildRows(items) {
+  return items
     .map(
-      (r) => `
-      <tr>
-        <td>${r.vehicleNo || "-"}</td>
-        <td>${r.vehicleName || "-"}</td>
-        <td>${r.document}</td>
-        <td>${r.expiryDate || "-"}</td>
-        <td>${statusBadge(r.remaining)}</td>
-      </tr>
-    `
+      (r, i) => `
+      <tr style="background:${i % 2 ? "#fafafa" : "#ffffff"};">
+        <td ${TD}><b>${r.vehicleNo || "-"}</b></td>
+        <td ${TD}>${r.vehicleName || "-"}</td>
+        <td ${TD}>${r.document}</td>
+        <td ${TD}>${formatDate(r.expiryDate)}</td>
+        <td ${TD}>${badge(r.remaining)}</td>
+      </tr>`
     )
     .join("");
 }
 
-const TABLE_HEAD = `
-<tr>
-<th>Vehicle</th>
-<th>Vehicle Name</th>
-<th>Document</th>
-<th>Expiry Date</th>
-<th>Status</th>
-</tr>`;
-
-// One table per site, so an engineer who looks after several sites sees
-// each vehicle under the site it belongs to.
+// One table per site; most urgent (expired first) at the top of each.
 function buildSiteSections(reminders) {
   const bySite = new Map();
-
   for (const r of reminders) {
     const site = r.site || "-";
     if (!bySite.has(site)) bySite.set(site, []);
     bySite.get(site).push(r);
   }
 
-  const multi = bySite.size > 1;
-
   return [...bySite.entries()]
-    .map(
-      ([site, items]) => `
-<p style="margin:22px 0 0;"><b>Site:</b> ${site}${
-        multi
-          ? ` &nbsp;<span style="color:#777;">(${
-              new Set(items.map((r) => r.vehicleNo)).size
-            } vehicle${
-              new Set(items.map((r) => r.vehicleNo)).size === 1 ? "" : "s"
-            })</span>`
-          : ""
-      }</p>
-<table>
-${TABLE_HEAD}
-${buildRows(items)}
-</table>`
-    )
+    .map(([site, items]) => {
+      const sorted = [...items].sort((a, b) => a.remaining - b.remaining);
+      const vehicles = new Set(items.map((r) => r.vehicleNo)).size;
+
+      return `
+<p style="margin:24px 0 6px;font-size:15px;color:#1f4e78;"><b>Site: ${site}</b>
+  <span style="color:#777777;font-weight:normal;font-size:13px;">&nbsp;(${vehicles} vehicle${
+        vehicles === 1 ? "" : "s"
+      })</span></p>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+  <tr>
+    <th ${TH}>Vehicle</th><th ${TH}>Vehicle Name</th><th ${TH}>Document</th><th ${TH}>Expiry Date</th><th ${TH}>Status</th>
+  </tr>
+  ${buildRows(sorted)}
+</table>`;
+    })
     .join("\n");
+}
+
+function countPills(reminders) {
+  const expired = reminders.filter((r) => r.remaining <= 0).length;
+  const soon = reminders.filter((r) => r.remaining > 0 && r.remaining <= 7).length;
+  const later = reminders.length - expired - soon;
+
+  const pill = (n, label, t) =>
+    n
+      ? `<span style="display:inline-block;background:${t.bg};color:${t.color};padding:6px 12px;border-radius:14px;font-size:13px;font-weight:bold;margin:0 8px 8px 0;">${n} ${label}</span>`
+      : "";
+
+  return (
+    pill(expired, "expired", COLORS.expired) +
+    pill(soon, "expiring within 7 days", COLORS.soon) +
+    pill(later, "expiring later", COLORS.later)
+  );
+}
+
+function todayText() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}-${mm}-${d.getFullYear()}`;
 }
 
 function generateReminderEmail(vehicle, reminders, options = {}) {
   const engineerName = vehicle.engineer || "Engineer";
-  // Count unique vehicles in this batch
-  const uniqueVehicles = [
-    ...new Set(reminders.map(r => r.vehicleNo))
-  ];
+  const uniqueVehicles = [...new Set(reminders.map((r) => r.vehicleNo))];
 
   const vehicleSummary =
     uniqueVehicles.length === 1
       ? `vehicle <b>${uniqueVehicles[0]}</b>`
       : `<b>${uniqueVehicles.length} vehicles</b>`;
 
-  return `
-<!DOCTYPE html>
+  const repeat = options.repeat
+    ? `<tr><td style="padding:0 28px;"><p style="background:#e8eaf6;color:#3949ab;padding:10px 14px;border-radius:6px;font-size:13px;margin:16px 0 0;"><b>Repeat reminder</b> - this was already sent to you earlier today and has been sent again on request.</p></td></tr>`
+    : "";
+
+  return `<!DOCTYPE html>
 <html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f2f4f7;font-family:Arial,Helvetica,sans-serif;color:#222222;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;"><tr><td align="center" style="padding:20px 10px;">
+<table width="680" cellpadding="0" cellspacing="0" style="max-width:680px;width:100%;background:#ffffff;border-radius:10px;border:1px solid #e3e6ea;">
 
-<head>
+  <tr><td style="background:#1f4e78;border-radius:10px 10px 0 0;padding:22px 28px;">
+    <div style="color:#ffffff;font-size:20px;font-weight:bold;">FleetMaster - RTA Document Reminder</div>
+    <div style="color:#c9dcf0;font-size:13px;margin-top:4px;">As of ${todayText()}</div>
+  </td></tr>
 
-<style>
+  ${repeat}
 
-body{
-font-family:Arial;
-background:#f5f5f5;
-padding:20px;
-}
+  <tr><td style="padding:22px 28px 6px;">
+    <p style="margin:0 0 10px;font-size:15px;">Dear <b>${engineerName}</b>,</p>
+    <p style="margin:0 0 14px;font-size:15px;">The following RTA documents for ${vehicleSummary} need your attention:</p>
+    <div>${countPills(reminders)}</div>
+    ${buildSiteSections(reminders)}
+  </td></tr>
 
-.container{
-background:white;
-padding:20px;
-border-radius:10px;
-}
+  <tr><td style="padding:10px 28px 24px;">
+    <table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#f3f7fb;border-left:4px solid #1f4e78;padding:12px 16px;font-size:14px;line-height:1.5;">
+      <b>What to do</b><br>
+      Please renew the expired and expiring documents, and share the updated copies with the fleet admin.
+      If any detail here looks wrong, just reply to this email.
+    </td></tr></table>
+  </td></tr>
 
-table{
-width:100%;
-border-collapse:collapse;
-margin-top:20px;
-}
+  <tr><td style="padding:0 28px 22px;font-size:12px;color:#888888;line-height:1.5;border-top:1px solid #eeeeee;">
+    <p style="margin:14px 0 0;">This is an automatic reminder from FleetMaster (Megha Engineering &amp; Infrastructures Ltd.).</p>
+  </td></tr>
 
-th{
-background:#1f4e78;
-color:white;
-padding:10px;
-text-align:left;
-}
-
-td{
-padding:10px;
-border:1px solid #ddd;
-}
-
-.footer{
-margin-top:25px;
-font-size:13px;
-color:#777;
-}
-
-</style>
-
-</head>
-
-<body>
-
-<div class="container">
-
-<h2>🚛 FleetMaster - RTA Document Reminder</h2>
-
-${
-  options.repeat
-    ? `<p style="background:#e8eaf6;color:#3949ab;padding:8px 12px;border-radius:6px;font-size:13px;"><b>Repeat reminder</b> - you were already sent this reminder earlier today. It has been sent again on request.</p>`
-    : ""
-}
-
-<p>Dear <b>${engineerName}</b>,</p>
-
-<p>The following RTA documents for ${vehicleSummary} need your attention.</p>
-
-${buildSiteSections(reminders)}
-
-<div class="footer">
-
-This is an automatically generated email from FleetMaster.
-<br><br>
-Regards,
-<br>
-FleetMaster
-
-</div>
-
-</div>
-
+</table>
+</td></tr></table>
 </body>
-
-</html>
-`;
+</html>`;
 }
 
 module.exports = { generateReminderEmail };

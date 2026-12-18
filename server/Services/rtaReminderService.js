@@ -908,7 +908,7 @@ class RTAReminderService {
 
                 subject:
 
-                `FleetMaster RTA Daily Summary - ${moment().format("DD-MM-YYYY")}`,
+                `FleetMaster RTA Reminder Summary - ${moment().format("DD-MM-YYYY")}`,
 
                 html
 
@@ -973,6 +973,9 @@ class RTAReminderService {
         );
 
         this.resetSummary();
+
+        this.summary.trigger = this.skipAlreadySent ? "Scheduled" : "Manual";
+        this.summary.runAt = moment().format("DD-MM-YYYY hh:mm A");
 
         await this.scanVehicles();
 
