@@ -171,6 +171,14 @@ class RTAReminderService {
 
     shouldSend(days) {
 
+        // Scheduled runs only happen twice a week, so an exact-day rule
+        // (7 days left, 3 days left ...) would miss most documents. A
+        // scheduled run instead covers everything that is expired or
+        // runs out within the next RTA_WINDOW_DAYS days (default 30).
+        if (this.windowDays) {
+            return days <= this.windowDays;
+        }
+
         return REMINDER_DAYS.includes(days) || days <= 0;
 
     }
@@ -589,6 +597,18 @@ class RTAReminderService {
             const isDuplicate =
                 await this.alreadySent(reminders[0]);
 
+            // Scheduled (automatic) runs never repeat a mail: if this
+            // engineer already got today's reminder, leave them alone.
+            if (isDuplicate && this.skipAlreadySent) {
+
+                this.summary.skipped++;
+
+                this.addSiteRows(reminders, "Already Sent Today");
+
+                return;
+
+            }
+
             const html =
 
                 emailTemplate.generateReminderEmail(
@@ -916,7 +936,7 @@ class RTAReminderService {
      * Complete daily process
      */
 
-    async runDailyProcess() {
+    async runDailyProcess(options = {}) {
 
         // Never run two scans at once (cron + manual click, or a double
         // click) - that would email people twice.
@@ -925,6 +945,8 @@ class RTAReminderService {
         }
 
         this.running = true;
+        this.skipAlreadySent = Boolean(options.skipAlreadySent);
+        this.windowDays = Number(options.windowDays) || 0;
 
         try {
             return await this._runDailyProcess();
@@ -981,9 +1003,9 @@ class RTAReminderService {
      * Manual execution
      */
 
-    async runNow() {
+    async runNow(options = {}) {
 
-        return await this.runDailyProcess();
+        return await this.runDailyProcess(options);
 
     }
 

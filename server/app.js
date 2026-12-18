@@ -17,6 +17,7 @@ const breakdownRoutes = require("./routes/breakdownRoutes");
 const fineRoutes = require("./routes/fineRoutes");
 const settingsRoutes = require("./routes/settingsRoutes");
 const databaseRoutes = require("./routes/databaseRoutes");
+const cronRoutes = require("./routes/cronRoutes");
 // =========================
 // Services
 // =========================
@@ -53,6 +54,8 @@ app.use(
 // route requires a valid login, and blocks write methods (POST/PUT/DELETE)
 // for anyone who isn't role='admin' - see middleware/auth.js.
 app.use("/api/auth", authRoutes);
+// Scheduled reminders: protected by CRON_SECRET, not by a user login
+app.use("/api/cron", cronRoutes);
 app.use("/api/chat", authenticate, chatRoutes);
 app.use("/api/vehicles", authenticate, requireAdminForWrites, vehicleRoutes);
 app.use("/api/site-engineers", authenticate, requireAdminForWrites, siteEngineerRoutes);

@@ -1,0 +1,45 @@
+name: Twice-weekly RTA reminder emails
+
+# Monday and Thursday at 03:30 UTC = 09:00 AM India time. GitHub can
+# start scheduled jobs 5-30 minutes late, so mails may go out a little
+# after 9. (Days: 1 = Monday, 4 = Thursday.)
+on:
+  schedule:
+    - cron: "30 3 * * 1,4"
+  workflow_dispatch: {}   # lets you run it by hand from the Actions tab
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Start the reminder run
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          API: https://fleetmaster-server.onrender.com
+        run: |
+          set -u
+          # The free Render server may be asleep; the first call wakes it
+          # (up to about a minute), so retry for a few minutes.
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o resp.txt -w "%{http_code}" --max-time 120 \
+              -X POST -H "x-cron-secret: $CRON_SECRET" "$API/api/cron/send-reminders" || true)
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "202" ] || [ "$code" = "409" ]; then ok=1; break; fi
+            if [ "$code" = "401" ] || [ "$code" = "503" ]; then cat resp.txt; echo; echo "CRON_SECRET is wrong or missing on Render/GitHub"; exit 1; fi
+            sleep 30
+          done
+          [ "$ok" = "1" ] || { echo "Could not start the run"; exit 1; }
+
+          # Wait for it to finish and print the counts.
+          for i in $(seq 1 60); do
+            sleep 10
+            curl -s --max-time 60 -H "x-cron-secret: $CRON_SECRET" "$API/api/cron/reminder-status" > status.json || continue
+            if [ "$(python3 -c 'import json;print(json.load(open("status.json")).get("running"))')" = "False" ]; then
+              cat status.json; echo
+              python3 -c 'import json,sys;d=json.load(open("status.json"));sys.exit(1 if d.get("error") else 0)'
+              exit $?
+            fi
+          done
+          echo "Run did not finish in 10 minutes"; exit 1
