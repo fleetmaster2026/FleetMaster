@@ -38,6 +38,43 @@ export default function SearchableSelect({
     control: (base) => ({
       ...base,
       minHeight: 42,
+      backgroundColor: "var(--surface)",
+      borderColor: "var(--border-soft)",
+    }),
+    singleValue: (base) => ({
+      ...base,
+      color: "var(--ink-900)",
+      fontWeight: 600,
+    }),
+    input: (base) => ({
+      ...base,
+      color: "var(--ink-900)",
+    }),
+    placeholder: (base) => ({
+      ...base,
+      color: "var(--ink-500)",
+    }),
+    menu: (base) => ({
+      ...base,
+      backgroundColor: "var(--surface)",
+      border: "1px solid var(--border-soft)",
+      boxShadow: "0 12px 32px rgba(0,0,0,.28)",
+      overflow: "hidden",
+    }),
+    option: (base, state) => ({
+      ...base,
+      fontWeight: 600,
+      color: state.isSelected ? "#ffffff" : "var(--ink-900)",
+      backgroundColor: state.isSelected
+        ? "#1f6f6d"
+        : state.isFocused
+        ? "color-mix(in srgb, #1f6f6d 18%, var(--surface))"
+        : "transparent",
+      cursor: "pointer",
+    }),
+    noOptionsMessage: (base) => ({
+      ...base,
+      color: "var(--ink-500)",
     }),
   }}
 />
